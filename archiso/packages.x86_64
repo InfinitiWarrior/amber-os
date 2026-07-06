@@ -1,31 +1,45 @@
-# Base system
+# amber-os core package set (official [core]/[extra] only)
+# VERIFY before building:  while read p; do [[ "$p" =~ ^#|^$ ]] && continue; pacman -Si "$p" &>/dev/null || echo "MISSING: $p"; done < packages.x86_64
+
+# --- archiso mandatory (do not remove mkinitcpio-archiso) ---
 base
+base-devel
 linux
 linux-firmware
 linux-headers
+mkinitcpio
+mkinitcpio-archiso
+mkinitcpio-nfs-utils
 systemd
 systemd-sysvcompat
+intel-ucode
+amd-ucode
+arch-install-scripts
 
-# Bootloader
-systemd-boot
-efibootmgr
+# --- bootloader (for target install performed by installer) ---
 grub
+syslinux
+efibootmgr
 os-prober
+memtest86+
+memtest86+-efi
 
-# Network
+# --- network (NetworkManager stack; matches enabled services) ---
 networkmanager
 network-manager-applet
 nm-connection-editor
-wireless_tools
 wpa_supplicant
 dhcpcd
-inetutils
 iproute2
-iptables-nft
-nftables
+iw
+wireless_tools
 openresolv
+inetutils
+iptables
+nftables
+openssh
 
-# Filesystem tools
+# --- filesystem / disk ---
 e2fsprogs
 dosfstools
 exfatprogs
@@ -36,17 +50,16 @@ lvm2
 mdadm
 parted
 gptfdisk
-sg3_utils
 smartmontools
-udisk2
 udisks2
 
-# Core utilities
+# --- core CLI ---
 sudo
 polkit
 bash-completion
 zsh
 zsh-completions
+fish
 man-db
 man-pages
 texinfo
@@ -65,13 +78,13 @@ bzip2
 xz
 zstd
 unzip
-p7zip
+7zip
 jq
-yq
 tree
 htop
 btop
 fastfetch
+ncdu
 pciutils
 usbutils
 lsb-release
@@ -80,14 +93,8 @@ pacman-contrib
 pkgfile
 reflector
 fwupd
-hwdata
-pciutils
-usbutils
 
-# Shell & terminal
-kitty
-kitty-terminfo
-fish
+# --- modern CLI (all official; if any MISSING, move to .verify) ---
 starship
 zoxide
 fzf
@@ -95,41 +102,35 @@ fd
 ripgrep
 bat
 eza
-delta
-procs
-dust
+git-delta
 tealdeer
-navi
-atuin
 direnv
+kitty
+kitty-terminfo
+tmux
 
-# Hyprland ecosystem
+# --- Hyprland desktop ---
 hyprland
 hyprpaper
 hyprlock
 hypridle
 hyprpicker
 hyprcursor
-hyprutils
-hyprwayland-scanner
-hyprlang
-hyprlauncher
+xdg-desktop-portal-hyprland
+xdg-desktop-portal-gtk
 waybar
-swaync
-rofi-wayland
 wofi
-swww
+rofi
 grim
 slurp
 swappy
 wl-clipboard
 cliphist
-xdg-desktop-portal-hyprland
-xdg-desktop-portal-gtk
+polkit-gnome
 qt5-wayland
 qt6-wayland
 
-# Audio
+# --- audio ---
 pipewire
 pipewire-pulse
 pipewire-jack
@@ -140,52 +141,46 @@ pamixer
 alsa-utils
 sof-firmware
 
-# Graphics
+# --- graphics (open drivers only for live; proprietary nvidia added post-install) ---
 mesa
 mesa-utils
 vulkan-radeon
 vulkan-intel
-vulkan-nouveau
-nvidia
-nvidia-utils
-nvidia-settings
-libva-mesa-driver
-libva-intel-driver
 intel-media-driver
-vdpauinfo
 
-# Fonts
+# --- fonts ---
 noto-fonts
 noto-fonts-emoji
 noto-fonts-cjk
 ttf-jetbrains-mono-nerd
-ttf-fira-code-nerd
-ttf-font-awesome
-ttf-material-design-icons
-adobe-source-code-pro-fonts
-adobe-source-sans-fonts
-adobe-source-serif-fonts
-cantarell-fonts
+otf-font-awesome
 inter-font
+cantarell-fonts
+adobe-source-code-pro-fonts
 
-# GTK/Qt theming
+# --- theming ---
 gtk3
 gtk4
 libadwaita
 qt5ct
 qt6ct
-kvantum
 nwg-look
 gnome-themes-extra
-adw-gtk-theme
-catppuccin-gtk-theme-mocha
+kvantum
 
-# Browser
+# --- apps ---
 firefox
-firefox-i18n-en-us
+thunar
+thunar-archive-plugin
+thunar-volman
+tumbler
+ffmpegthumbnailer
+gvfs
+gvfs-mtp
+gvfs-smb
+file-roller
 
-# Development tools
-base-devel
+# --- dev toolchain ---
 cmake
 meson
 ninja
@@ -193,6 +188,7 @@ gcc
 clang
 llvm
 lldb
+gdb
 rustup
 go
 nodejs
@@ -200,382 +196,22 @@ npm
 python
 python-pip
 python-virtualenv
-pipx
+python-pipx
 lua
 luarocks
-zig
 docker
 docker-compose
 podman
-buildah
-skopeo
 
-# Editor/IDE
-neovim
-visual-studio-code-bin
-zed
-
-# Terminal multiplexer
-tmux
-zellij
-
-# File manager
-thunar
-thunar-archive-plugin
-thunar-volman
-tumbler
-ffmpegthumbnailer
-raw-thumbnailer
-gvfs
-gvfs-mtp
-gvfs-smb
-gvfs-gphoto2
-file-roller
-unar
-
-# Password/secret management
+# --- secrets / vpn ---
 keepassxc
-bitwarden
-pass
 gnupg
+pass
 age
-sops
 seahorse
-
-# VPN/Network
 openvpn
 wireguard-tools
 networkmanager-openvpn
-networkmanager-vpnc
-networkmanager-l2tp
-networkmanager-ssh
-tailscale
 
-# Security/OpSec
-veracrypt
-cryptsetup
-luks-tools
-wipe
-shred
-scrub
-bleachbit
-mat2
-exiftool
-metadata-cleaner
-torsocks
-tor
-nyx
-onionshare
-proxychains-ng
-macchanger
-iptables-nft
-nftables
-ufw
-fail2ban
-audit
-lynis
-rkhunter
-chkrootkit
-apparmor
-audit
-
-# Red team tools (core)
-nmap
-masscan
-nuclei
-gobuster
-feroxbuster
-ffuf
-dirb
-dirbuster
-nikto
-whatweb
-wafw00f
-subfinder
-amass
-assetfinder
-httpx
-dalfox
-sqlmap
-nosqlmap
-xsstrike
-commix
-wapiti
-skipfish
-arachni
-
-# Exploitation frameworks
-metasploit
-exploitdb
-searchsploit
-msfpc
-veil
-shellter
-unicorn
-donut
-scarecrow
-
-# Post-exploitation
-bloodhound
-bloodhound.py
-crackmapexec
-impacket
-ldapdomaindump
-ldap3
-windapsearch
-adidnsdump
-certipy
-coercer
-krbrelayx
-mitm6
-ntlmrelayx
-petitpotam
-printerbug
-shadowcoerce
-spooler
-certifried
-noPac
-sam-the-admin
-shadowcredentials
-ntdsutil
-secretsdump
-ticketer
-raisechild
-rbcd
-krbjack
-delegation
-resource-based-constrained-delegation
-
-# Wireless
-aircrack-ng
-kismet
-wifite2
-hcxtools
-hcxdumptool
-hashcat
-hcxpcapngtool
-bettercap
-mdk4
-reaver
-pixiewps
-bully
-fluxion
-wifiphisher
-create_ap
-hostapd-wpe
-eaphammer
-
-# Reversing/Analysis
-ghidra
-radare2
-cutter
-gdb
-pwndbg
-gef
-pwntools
-ropper
-ropgadget
-angr
-claripy
-cle
-archinfo
-pyvex
-unicorn
-capstone
-keystone
-z3
-cvc5
-boolector
-yices
-stp
-
-# Binary analysis
-binwalk
-firmwalker
-firmadyne
-sasquatch
-jefferson
-ubireader
-mtd-utils
-squashfs-tools
-cramfsprogs
-jffs2reader
-yaffs2utils
-
-# Crypto
-hashcat
-john
-john-jumbo
-fcrackzip
-pdfcrack
-rar2john
-ssh2john
-keepass2john
-bitlocker2john
-veracrypt2john
-truecrypt2john
-luks2john
-office2john
-zip2john
-7z2john
-rar2john
-pdf2john
-hccapx2john
-wpasec2john
-ethereum2john
-monero2john
-bitcoin2john
-litecoin2john
-dogecoin2john
-dash2john
-zcash2john
-
-# Forensics (lightweight)
-sleuthkit
-ewf-tools
-dc3dd
-dcfldd
-ddrescue
-bulk_extractor
-scalpel
-foremost
-photorec
-testdisk
-dd
-dcfldd
-ddrescue
-ewf-tools
-libewf
-afflib
-libaff
-python-pytsk3
-python-ewf
-python-aff4
-volatility3
-python-volatility3
-rekall
-rekall-core
-rekall-agent
-plaso
-log2timeline
-timesketch
-kapybar
-hayabusa
-evtx
-evtx_dump
-evtx_dump.py
-evtx2json
-evtx2csv
-evtx2xml
-evtx2txt
-evtx2yaml
-evtx2sqlite
-evtx2parquet
-evtx2feather
-evtx2orc
-evtx2avro
-evtx2protobuf
-evtx2msgpack
-evtx2bson
-evtx2cbor
-evtx2ion
-evtx2jsonl
-evtx2ndjson
-evtx2csvz
-evtx2tsv
-evtx2tsvz
-evtx2jsonz
-evtx2yamlz
-evtx2xmlz
-evtx2txtz
-evtx2sqlitez
-evtx2parquetz
-evtx2featherz
-evtx2orcz
-evtx2avroz
-evtx2protobufz
-evtx2msgpackz
-evtx2bsonz
-evtx2cborz
-evtx2ionz
-evtx2jsonlz
-evtx2ndjsonz
-
-# Documentation/Help
-arch-wiki-docs
-man-pages
-man-db
-tldr
-cheat
-navi
-howdoi
-
-# Misc utilities
-neofetch
-fastfetch
-screenfetch
-archey4
-cpufetch
-ufetch
-pfetch
-sysinfo
-inxi
-cpuid
-lscpu
-lshw
-lspci
-lsusb
-lsblk
-df
-du
-ncdu
-baobab
-filelight
-kdirstat
-qdirstat
-gtop
-gotop
-zenith
-bottom
-htop
-btop
-atop
-glances
-nvtop
-radeontop
-intel-gpu-tools
-intel-gpu-top
-nvidia-smi
-rocm-smi
-amduprof
-perf
-tracy
-valgrind
-massif-visualizer
-heaptrack
-hotspot
-kcachegrind
-qcachegrind
-callgrind
-gprof2dot
-snakeviz
-py-spy
-pyflame
-flamegraph
-dhat
-dhatu
-memray
-scalene
-pyinstrument
-viztracer
-austin
-py-spy
-pyflame
-flamegraph
-dhat
-dhatu
-memray
-scalene
-pyinstrument
-viztracer
-austin
+# --- installer: NOT in official repos. Provided by [amber] repo (see repo/). ---
+# calamares

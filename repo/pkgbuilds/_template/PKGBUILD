@@ -1,0 +1,31 @@
+# Copy this dir, rename, and fill in. One dir per tool.
+# Naming: prefix with amber- to avoid clashing with any future official package.
+pkgname=amber-TOOLNAME
+pkgver=r1
+pkgrel=1
+pkgdesc="TODO"
+arch=('x86_64')
+url="https://github.com/ORG/REPO"
+license=('MIT')
+depends=()                 # runtime deps that ARE in official repos
+makedepends=('git')        # add go / rust / cargo / cmake as needed
+provides=('TOOLNAME')
+source=("git+https://github.com/ORG/REPO.git")
+sha256sums=('SKIP')
+
+pkgver() {
+  cd "$srcdir/REPO"
+  printf "r%s.%s" "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+}
+
+build() {
+  cd "$srcdir/REPO"
+  # go build ./... , or cargo build --release , etc.
+  :
+}
+
+package() {
+  cd "$srcdir/REPO"
+  # install -Dm755 target/release/BINARY "$pkgdir/usr/bin/BINARY"
+  :
+}

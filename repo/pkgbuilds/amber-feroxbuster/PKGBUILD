@@ -1,0 +1,29 @@
+# Example: build a Rust security tool from upstream git.
+pkgname=amber-feroxbuster
+pkgver=r1
+pkgrel=1
+pkgdesc="Recursive content discovery tool (built from git)"
+arch=('x86_64')
+url="https://github.com/epi052/feroxbuster"
+license=('MIT')
+depends=('gcc-libs')
+makedepends=('git' 'rust' 'cargo')
+provides=('feroxbuster')
+conflicts=('feroxbuster')
+source=("git+https://github.com/epi052/feroxbuster.git")
+sha256sums=('SKIP')
+
+pkgver() {
+  cd "$srcdir/feroxbuster"
+  printf "r%s.%s" "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+}
+
+build() {
+  cd "$srcdir/feroxbuster"
+  cargo build --release --locked
+}
+
+package() {
+  cd "$srcdir/feroxbuster"
+  install -Dm755 target/release/feroxbuster "$pkgdir/usr/bin/feroxbuster"
+}

@@ -1,0 +1,24 @@
+# Candidates I could NOT verify against live repos from my sandbox.
+# For each:  pacman -Si <name>   ->  if found, move into packages.x86_64
+#            if it prints nothing, it is AUR-only or renamed; put it in repo/ or drop it.
+procs
+dust
+swaync
+hyprlauncher
+navi
+atuin
+ttf-fira-code-nerd
+ttf-material-design-icons
+adobe-source-sans-fonts
+adobe-source-serif-fonts
+adw-gtk-theme
+catppuccin-gtk-theme-mocha
+zellij
+zoxide
+visual-studio-code-bin
+zed
+bitwarden
+sops
+mat2
+metadata-cleaner
+tailscale

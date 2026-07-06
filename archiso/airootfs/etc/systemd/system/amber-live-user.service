@@ -1,0 +1,12 @@
+[Unit]
+Description=amber-os live user setup
+After=systemd-user-sessions.service
+Before=getty@tty1.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/bin/amber-setup-live-user.sh
+
+[Install]
+WantedBy=multi-user.target

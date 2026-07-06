@@ -1,0 +1,30 @@
+# Example: build a Go security tool straight from upstream git.
+pkgname=amber-nuclei
+pkgver=r1
+pkgrel=1
+pkgdesc="Fast template-based vulnerability scanner (built from git)"
+arch=('x86_64')
+url="https://github.com/projectdiscovery/nuclei"
+license=('MIT')
+depends=()
+makedepends=('git' 'go')
+provides=('nuclei')
+conflicts=('nuclei')
+source=("git+https://github.com/projectdiscovery/nuclei.git")
+sha256sums=('SKIP')
+
+pkgver() {
+  cd "$srcdir/nuclei"
+  printf "r%s.%s" "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+}
+
+build() {
+  cd "$srcdir/nuclei"
+  export CGO_ENABLED=0
+  go build -o nuclei-bin ./cmd/nuclei
+}
+
+package() {
+  cd "$srcdir/nuclei"
+  install -Dm755 nuclei-bin "$pkgdir/usr/bin/nuclei"
+}

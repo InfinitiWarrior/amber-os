@@ -1,0 +1,11 @@
+NAME="amber-os"
+PRETTY_NAME="amber-os"
+ID=amber-os
+ID_LIKE=arch
+BUILD_ID=rolling
+ANSI_COLOR="38;2;255;191;0"
+HOME_URL="https://github.com/infinitiwarrior/amber-os"
+DOCUMENTATION_URL="https://github.com/infinitiwarrior/amber-os/wiki"
+SUPPORT_URL="https://github.com/infinitiwarrior/amber-os/issues"
+BUG_REPORT_URL="https://github.com/infinitiwarrior/amber-os/issues"
+LOGO=amber-os
