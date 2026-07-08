@@ -1,0 +1,33 @@
+# amber-os [amber] repo: Calamares stable, Qt6 build.
+pkgname=calamares
+pkgver=3.3.14
+pkgrel=1
+pkgdesc="Distribution-independent installer framework (Qt6 build for amber-os)"
+arch=('x86_64')
+url="https://calamares.io"
+license=('GPL-3.0-or-later' 'BSD-2-Clause')
+depends=(
+  'qt6-base' 'qt6-svg' 'qt6-declarative' 'qt6-5compat'
+  'kcoreaddons' 'kconfig' 'kcrash' 'ki18n' 'kwidgetsaddons' 'kdbusaddons'
+  'kservice' 'kirigami'
+  'kpmcore' 'parted' 'squashfs-tools' 'rsync'
+  'yaml-cpp' 'boost-libs' 'polkit-qt6' 'icu' 'libpwquality'
+  'python' 'python-yaml' 'python-jsonschema'
+)
+makedepends=('cmake' 'ninja' 'extra-cmake-modules' 'qt6-tools' 'boost' 'git' 'gettext')
+provides=('calamares')
+conflicts=('calamares' 'calamares-git')
+source=("$pkgname-$pkgver.tar.gz::https://github.com/calamares/calamares/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+build() {
+  cmake -S "$srcdir/$pkgname-$pkgver" -B build -G Ninja \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DWITH_QT6=ON
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

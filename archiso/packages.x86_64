@@ -214,4 +214,5 @@ wireguard-tools
 networkmanager-openvpn
 
 # --- installer: NOT in official repos. Provided by [amber] repo (see repo/). ---
-# calamares
+calamares
+squashfs-tools
