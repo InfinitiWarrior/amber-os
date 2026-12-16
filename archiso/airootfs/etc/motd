@@ -1,0 +1,3 @@
+Welcome to the AmberOS live environment.
+Use nmcli for networking and sudo for administrative commands.
+Run systemctl reboot or systemctl poweroff when finished.

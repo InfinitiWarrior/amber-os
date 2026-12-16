@@ -1,4 +1,4 @@
-# amber-os core package set (official [core]/[extra] only)
+# AmberOS live system (official [core]/[extra] packages)
 # VERIFY before building:  while read p; do [[ "$p" =~ ^#|^$ ]] && continue; pacman -Si "$p" &>/dev/null || echo "MISSING: $p"; done < packages.x86_64
 
 # --- archiso mandatory (do not remove mkinitcpio-archiso) ---
@@ -198,6 +198,8 @@ python-pip
 python-virtualenv
 python-pipx
 lua
+# LuaRocks' post-transaction manifest hook invokes /usr/bin/lua5.1.
+lua51
 luarocks
 docker
 docker-compose
@@ -213,6 +215,5 @@ openvpn
 wireguard-tools
 networkmanager-openvpn
 
-# --- installer: NOT in official repos. Provided by [amber] repo (see repo/). ---
-calamares
+# --- live filesystem tools ---
 squashfs-tools

@@ -1,26 +1,26 @@
-# amber repo
+# AmberOS build repository
 
-Your own pacman repository. PKGBUILDs here clone tools from upstream git,
-build them, and get bundled into a `[amber]` repo that the ISO installs from.
-No AUR, no BlackArch.
+The root `./build.sh` reads [the local package list](../archiso/packages.x86_64.amber)
+and passes the same names to `repo/build-repo.sh` and `mkarchiso`. Only
+`amber-live` is needed for Phase 1. It supplies the live account service and
+TTY1 autologin. The Archiso profile enables the service.
 
-## Add a tool
-1. `cp -r pkgbuilds/_template pkgbuilds/amber-yourtool`
-2. Edit the PKGBUILD (set url, source git+https, build(), package()).
-3. `./build-repo.sh`
-4. Add the tool's `provides` name (e.g. `yourtool`) to
-   `../archiso/packages.x86_64.amber`.
+Each entry must match a directory under `repo/pkgbuilds/` and the Pacman
+package name. Use one name per line. Comments and blank lines are ignored.
+The other recipes and the separate meta-packages are not built automatically.
 
-## Wire into the build (once)
-`build-repo.sh` prints the exact block. Append to `../archiso/pacman.conf`:
+The builder runs makepkg as the invoking user. If it reports missing build
+dependencies, install them on the build host and rerun the build. Keep the
+checksums in the PKGBUILD in sync with its sources.
 
-    [amber]
-    SigLevel = Optional TrustAll
-    Server = file:///ABSOLUTE/PATH/TO/amber-os/repo/x86_64
+For a package-only check from the checkout root, specify a new output directory:
 
-Then list your `[amber]` packages in `packages.x86_64` (or keep them in
-`packages.x86_64.amber` and `cat` them together before building).
+```sh
+mkdir -p work
+./repo/build-repo.sh work/test-repo amber-live
+```
 
-## Why file:// TrustAll
-Local unsigned packages. Fine for personal builds. Sign the db later if you
-distribute the ISO publicly.
+The generated database and packages are local build inputs. The build-specific
+Pacman configuration allows unsigned packages only for this local repository.
+The host's Pacman configuration is untouched, and the checkout URL is not
+added to the live system.

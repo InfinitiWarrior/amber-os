@@ -1,33 +1,23 @@
 #!/usr/bin/env bash
-# Build every PKGBUILD under pkgbuilds/ and assemble the [amber] repo.
-# Run on your Arch machine (needs makepkg + official repos), NOT as root.
+# Build the selected recipes into a new, isolated Pacman repository.
 set -euo pipefail
-
-REPO_ROOT="$(cd "$(dirname "$0")" && pwd)"
-OUT="$REPO_ROOT/x86_64"
-DB="amber"
-
-mkdir -p "$OUT"
-
-for d in "$REPO_ROOT"/pkgbuilds/*/; do
-  name="$(basename "$d")"
-  [ "$name" = "_template" ] && continue
-  [ -f "$d/PKGBUILD" ] || continue
-  echo ">>> building $name"
-  ( cd "$d" && makepkg -Cf --skippgpcheck --noconfirm )
-  cp "$d"/*.pkg.tar.zst "$OUT"/ 2>/dev/null || { echo "!! $name produced no package"; }
+recipes="$(cd -- "$(dirname -- "$0")" && pwd -P)/pkgbuilds"
+out=${1:?Usage: build-repo.sh NEW_DIRECTORY PACKAGE...}
+shift
+(( $# && EUID != 0 )) || { echo "Specify package names and run as a regular user." >&2; exit 1; }
+mkdir -- "$out"
+out=$(realpath -- "$out")
+for name in "$@"; do
+    if [[ ! $name =~ ^[a-z0-9][a-z0-9+_.-]*$ || ! -f $recipes/$name/PKGBUILD ]]; then
+        echo "Missing or invalid Amber recipe: $name" >&2
+        exit 1
+    fi
+    (
+        cd "$recipes/$name" || exit 1
+        export PKGDEST="$out" BUILDDIR="$out/build" PKGEXT=.pkg.tar.zst
+        # makepkg checks dependencies and source integrity before packaging.
+        makepkg --clean --noconfirm
+    ) || { echo "Could not build $name. Check makepkg's dependencies and errors above." >&2; exit 1; }
 done
-
-echo ">>> updating repo db"
-cd "$OUT"
-rm -f "$DB".db* "$DB".files*
-repo-add "$DB.db.tar.gz" ./*.pkg.tar.zst
-
-echo
-echo "Done. Repo at: $OUT"
-echo "Packages:"; ls -1 "$OUT"/*.pkg.tar.zst 2>/dev/null || echo "  (none)"
-echo
-echo "Add to archiso/pacman.conf (absolute path):"
-echo "  [amber]"
-echo "  SigLevel = Optional TrustAll"
-echo "  Server = file://$OUT"
+cd "$out"
+repo-add amber.db.tar.gz ./*.pkg.tar.zst
