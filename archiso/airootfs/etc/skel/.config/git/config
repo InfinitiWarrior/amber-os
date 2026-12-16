@@ -1,0 +1,48 @@
+# AmberOS git defaults. Set identity with:
+#   git config --global user.name "Your Name"; git config --global user.email you@example.com
+[init]
+    defaultBranch = main
+[core]
+    pager = delta
+[interactive]
+    diffFilter = delta --color-only
+[pull]
+    rebase = true
+[push]
+    autoSetupRemote = true
+[fetch]
+    prune = true
+[rerere]
+    enabled = true
+[merge]
+    conflictStyle = zdiff3
+[diff]
+    colorMoved = default
+    algorithm = histogram
+[delta]
+    navigate = true
+    line-numbers = true
+    syntax-theme = ansi
+    file-style = bold "#FFBB6A"
+    file-decoration-style = "#BC4900" ul
+    hunk-header-style = file line-number syntax
+    hunk-header-decoration-style = "#34343F" box
+    line-numbers-zero-style = "#5C5B6B"
+    line-numbers-minus-style = "#DE5E0C"
+    line-numbers-plus-style = "#A9B665"
+    line-numbers-left-style = "#34343F"
+    line-numbers-right-style = "#34343F"
+    minus-style = syntax "#3A1A12"
+    minus-emph-style = syntax "#6B2A10"
+    plus-style = syntax "#232A16"
+    plus-emph-style = syntax "#3A4A1F"
+[color]
+    ui = auto
+[color "status"]
+    added = "#A9B665"
+    changed = "#FFB328"
+    untracked = "#DE5E0C"
+[color "branch"]
+    current = "#FF9A17" bold
+    local = "#E6E5F6"
+    remote = "#AAA9B7"

@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Usage: amber-wallpaper [image]   Set (and remember) the wallpaper, or restore it.
+# The choice lives in ~/.config/amber/wallpaper, which Hyprlock also reads.
+link="$HOME/.config/amber/wallpaper"
+mkdir -p "${link%/*}"
+if [[ -n ${1:-} ]]; then
+    [[ -f $1 ]] || { echo "no such file: $1" >&2; exit 1; }
+    ln -sfn "$(realpath "$1")" "$link"
+elif [[ ! -e $link ]]; then
+    ln -sfn /usr/share/amber/wallpaper.png "$link"
+fi
+pkill -x swaybg
+setsid -f swaybg -i "$link" -m fill >/dev/null 2>&1

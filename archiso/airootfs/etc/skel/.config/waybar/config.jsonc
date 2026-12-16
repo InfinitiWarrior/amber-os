@@ -1,52 +1,137 @@
 {
     "layer": "top",
     "position": "top",
-    "height": 36,
-    "spacing": 4,
-    "margin-top": 6,
-    "margin-bottom": 2,
-    "margin-left": 6,
-    "margin-right": 6,
+    "height": 38,
+    "spacing": 0,
+    "margin-top": 8,
+    "margin-left": 12,
+    "margin-right": 12,
+    "reload_style_on_change": true,
     "modules-left": ["custom/amber", "hyprland/workspaces", "hyprland/window"],
-    "modules-center": ["clock"],
-    "modules-right": ["tray", "pulseaudio", "network", "cpu", "memory", "custom/power"],
+    "modules-center": ["clock", "mpris"],
+    "modules-right": [
+        "tray", "custom/clipboard", "idle_inhibitor",
+        "group/hardware", "pulseaudio", "network", "battery",
+        "custom/notification", "custom/power"
+    ],
+
     "custom/amber": {
-        "format": "◇ AmberOS",
+        "format": "󰔶",
         "on-click": "wofi --show drun",
-        "tooltip-format": "Applications · Super + Space\nTerminal · Super + Enter"
+        "on-click-right": "amber-keybinds",
+        "tooltip-format": "Applications · Super + Space\nKeybinds · Super + / (right-click)"
     },
     "hyprland/workspaces": {
-        "disable-scroll": true,
         "all-outputs": true,
-        "format": "{name}",
-        "on-click": "activate"
+        "format": "{icon}",
+        "format-icons": { "active": "", "urgent": "", "default": "", "empty": "" },
+        "persistent-workspaces": { "*": 5 },
+        "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'",
+        "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'"
     },
-    "hyprland/window": { "max-length": 20 },
+    "hyprland/window": {
+        "max-length": 40,
+        "separate-outputs": true,
+        "rewrite": { "": "Desktop" }
+    },
     "clock": {
-        "format": "{:%a %H:%M}",
-        "format-alt": "{:%Y-%m-%d}",
-        "tooltip-format": "{:%A, %B %d, %Y}"
+        "format": "{:%a %d  %H:%M}",
+        "format-alt": "{:%A, %B %d %Y  %H:%M:%S}",
+        "interval": 1,
+        "tooltip-format": "<tt>{calendar}</tt>",
+        "calendar": {
+            "mode": "month",
+            "weeks-pos": "left",
+            "on-scroll": 1,
+            "format": {
+                "months": "<span color='#FFBB6A'><b>{}</b></span>",
+                "weeks": "<span color='#AAA9B7'>{}</span>",
+                "weekdays": "<span color='#FFAC37'><b>{}</b></span>",
+                "days": "<span color='#E6E5F6'>{}</span>",
+                "today": "<span color='#FF9A17'><b><u>{}</u></b></span>"
+            }
+        },
+        "actions": { "on-scroll-up": "shift_down", "on-scroll-down": "shift_up", "on-click-right": "mode" }
     },
-    "tray": { "icon-size": 18, "spacing": 6 },
+    "mpris": {
+        "format": "{player_icon} {title} · {artist}",
+        "format-paused": "{status_icon} <i>{title}</i>",
+        "player-icons": { "default": "󰝚", "firefox": "󰈹", "mpv": "󰐊", "spotify": "󰓇" },
+        "status-icons": { "paused": "󰏤" },
+        "on-scroll-up": "playerctl next",
+        "on-scroll-down": "playerctl previous",
+        "title-len": 28,
+        "artist-len": 18,
+        "tooltip-format": "{player}: {title} · {artist} · {album}\nClick play/pause · Scroll to skip"
+    },
+    "tray": { "icon-size": 16, "spacing": 8 },
+    "custom/clipboard": {
+        "format": "󰅌",
+        "on-click": "amber-clipboard",
+        "on-click-right": "amber-clipboard wipe",
+        "tooltip-format": "Clipboard history · Super + V\nRight-click to clear"
+    },
+    "idle_inhibitor": {
+        "format": "{icon}",
+        "format-icons": { "activated": "󰅶", "deactivated": "󰾪" },
+        "tooltip-format-activated": "Staying awake",
+        "tooltip-format-deactivated": "Idle allowed"
+    },
+    "group/hardware": {
+        "orientation": "horizontal",
+        "drawer": { "transition-duration": 300, "transition-left-to-right": false },
+        "modules": ["cpu", "memory", "temperature", "disk"]
+    },
+    "cpu": { "format": "󰻠 {usage}%", "interval": 5, "on-click": "kitty -e btop" },
+    "memory": { "format": "󰍛 {}%", "interval": 5, "tooltip-format": "{used:0.1f} / {total:0.1f} GiB" },
+    "temperature": { "format": "{icon} {temperatureC}°", "critical-threshold": 85, "format-icons": ["", "", ""] },
+    "disk": { "format": "󰋊 {percentage_used}%", "paths": ["/"], "interval": 60 },
     "pulseaudio": {
         "format": "{icon} {volume}%",
-        "format-muted": "󰖁 Muted",
-        "format-icons": { "default": ["󰕿", "󰖀", "󰕾"] },
+        "format-muted": "󰖁",
+        "format-bluetooth": "󰂰 {volume}%",
+        "format-icons": { "headphone": "󰋋", "default": ["󰕿", "󰖀", "󰕾"] },
         "on-click": "pavucontrol",
-        "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
-        "scroll-step": 5
+        "on-click-right": "swayosd-client --output-volume mute-toggle",
+        "on-scroll-up": "swayosd-client --output-volume raise",
+        "on-scroll-down": "swayosd-client --output-volume lower",
+        "tooltip-format": "{desc}"
     },
     "network": {
-        "format-wifi": " {signalStrength}%",
-        "format-ethernet": "󰈀 Wired",
-        "format-linked": "{ifname}",
-        "format-disconnected": "Offline",
-        "tooltip-format": "{ifname} · {ipaddr}",
-        "tooltip-format-wifi": "{essid} · {ipaddr}",
+        "format-wifi": "{icon}",
+        "format-icons": ["󰤟", "󰤢", "󰤥", "󰤨"],
+        "format-ethernet": "󰈀",
+        "format-linked": "󰈀 !",
+        "format-disconnected": "󰤭",
+        "tooltip-format": "{ifname} · {ipaddr}\n↓ {bandwidthDownBytes}  ↑ {bandwidthUpBytes}",
+        "tooltip-format-wifi": "{essid} ({signalStrength}%) · {ipaddr}\n↓ {bandwidthDownBytes}  ↑ {bandwidthUpBytes}",
+        "tooltip-format-disconnected": "Offline",
+        "interval": 5,
         "on-click": "nm-connection-editor"
     },
-    "cpu": { "format": " {usage}%", "interval": 5 },
-    "memory": { "format": " {}%", "interval": 5 },
+    "battery": {
+        "states": { "warning": 25, "critical": 12 },
+        "format": "{icon} {capacity}%",
+        "format-charging": "󰂄 {capacity}%",
+        "format-plugged": "󰚥 {capacity}%",
+        "format-icons": ["󰁺", "󰁼", "󰁾", "󰂀", "󰁹"],
+        "tooltip-format": "{timeTo} · {power:.1f} W"
+    },
+    "custom/notification": {
+        "format": "{icon}",
+        "format-icons": {
+            "notification": "󰂚", "none": "󰂜",
+            "dnd-notification": "󰂛", "dnd-none": "󰂛",
+            "inhibited-notification": "󰂚", "inhibited-none": "󰂜",
+            "dnd-inhibited-notification": "󰂛", "dnd-inhibited-none": "󰂛"
+        },
+        "return-type": "json",
+        "exec": "swaync-client -swb",
+        "on-click": "swaync-client -t -sw",
+        "on-click-right": "swaync-client -d -sw",
+        "escape": true,
+        "tooltip-format": "Notifications · Super + N\nRight-click for do not disturb"
+    },
     "custom/power": {
         "format": "⏻",
         "on-click": "amber-power",

@@ -1,147 +1,143 @@
-/* ~/.config/waybar/style.css */
-/* Amber OS Waybar Styling - Catppuccin Mocha */
+/* AmberOS Waybar */
 
-@define-color base #1e1e2e;
-@define-color mantle #181825;
-@define-color crust #11111b;
-@define-color text #cdd6f4;
-@define-color subtext0 #a6adc8;
-@define-color subtext1 #bac2de;
-@define-color surface0 #313244;
-@define-color surface1 #45475a;
-@define-color surface2 #585b70;
-@define-color overlay0 #6c7086;
-@define-color overlay1 #7f849c;
-@define-color overlay2 #9399b2;
-@define-color blue #89b4fa;
-@define-color lavender #b4befe;
-@define-color sapphire #74c7ec;
-@define-color sky #89dceb;
-@define-color teal #94e2d5;
-@define-color green #a6e3a1;
-@define-color yellow #f9e2af;
-@define-color peach #fab387;
-@define-color maroon #eba0ac;
-@define-color red #f38ba8;
-@define-color mauve #cba6f7;
-@define-color pink #f5c2e7;
-@define-color flamingo #f2cdcd;
-@define-color rosewater #f5e0dc;
+@define-color bar rgba(23, 23, 32, 0.82);
+@define-color surface #272732;
+@define-color surface_hover #34343F;
+@define-color text #E6E5F6;
+@define-color muted #AAA9B7;
+@define-color black #080705;
+@define-color amber #FF9A17;
+@define-color gold #FFAC37;
+@define-color sungold #FFB328;
+@define-color accent #FFBB6A;
+@define-color ridge #DE5E0C;
+@define-color rust #B43E0B;
 
 * {
     border: none;
     border-radius: 0;
-    font-family: "JetBrainsMono Nerd Font", "Noto Sans", monospace;
+    font-family: "JetBrainsMono Nerd Font", "Inter", sans-serif;
     font-size: 13px;
     min-height: 0;
 }
 
 window#waybar {
-    background: @base;
+    background: @bar;
     color: @text;
-    border-radius: 12px;
-    border: 1px solid @surface1;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    border-radius: 14px;
+    border: 1px solid alpha(@amber, 0.18);
 }
 
-#workspaces {
-    margin-left: 8px;
-    margin-right: 4px;
-}
-
-#workspaces button {
-    padding: 0 8px;
-    margin: 4px 2px;
-    color: @overlay1;
-    background: transparent;
-    border-radius: 8px;
-    transition: all 0.2s ease;
-}
-
-#workspaces button:hover {
-    background: @surface0;
-    color: @text;
-}
-
-#workspaces button.active {
-    background: @blue;
-    color: @base;
-    font-weight: bold;
-}
-
-#workspaces button.urgent {
-    background: @red;
-    color: @base;
-    animation: pulse 1s infinite;
-}
-
-@keyframes pulse {
-    0% { background: @red; }
-    50% { background: @peach; }
-    100% { background: @red; }
-}
-
-#window {
-    margin-left: 8px;
-    margin-right: 8px;
-    padding: 0 8px;
-    color: @subtext1;
-}
-
-#clock {
-    margin: 0 16px;
-    padding: 0 8px;
-    color: @mauve;
-    font-weight: 600;
-}
-
-#tray {
-    margin-right: 8px;
-    padding: 0 8px;
-}
-
-#tray menu * {
-    background: @mantle;
-    color: @text;
-    border-radius: 8px;
-}
-
-#pulseaudio,
-#network,
-#cpu,
-#memory,
-#custom-power {
-    margin: 0 4px;
-    padding: 0 8px;
-    color: @text;
-    background: @surface0;
-    border-radius: 8px;
-    transition: all 0.2s ease;
-}
-
-#pulseaudio:hover,
-#network:hover,
-#cpu:hover,
-#memory:hover,
-#custom-power:hover {
-    background: @surface1;
-}
-
-#pulseaudio { color: @peach; }
-#network { color: @sky; }
-#cpu { color: @yellow; }
-#memory { color: @teal; }
-#custom-power { color: @maroon; }
 
 tooltip {
-    background: @mantle;
-    border: 1px solid @surface1;
+    background: rgba(23, 23, 32, 0.95);
+    border: 1px solid alpha(@amber, 0.35);
     border-radius: 10px;
-    padding: 8px 12px;
 }
+tooltip label { color: @text; padding: 4px 6px; }
 
-tooltip label {
+/* Left */
+#custom-amber {
+    margin: 5px 4px 5px 6px;
+    padding: 0 12px 0 10px;
+    border-radius: 10px;
+    font-size: 17px;
+    color: @black;
+    background: linear-gradient(135deg, @gold, @amber 55%, @ridge);
+}
+#custom-amber:hover { background: linear-gradient(135deg, @accent, @gold 55%, @amber); }
+
+#workspaces { margin: 0 4px; }
+#workspaces button {
+    padding: 0 7px;
+    margin: 6px 1px;
+    color: @muted;
+    background: transparent;
+    border-radius: 9px;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+#workspaces button.empty { color: alpha(@muted, 0.45); }
+#workspaces button:hover { background: @surface; color: @accent; box-shadow: none; }
+#workspaces button.active {
+    color: @black;
+    background: linear-gradient(90deg, @gold, @amber);
+    padding: 0 14px;
+}
+#workspaces button.urgent { color: @black; background: @ridge; }
+
+#window { margin: 0 8px; color: @muted; }
+window#waybar.empty #window { color: alpha(@muted, 0.6); }
+
+/* Center */
+#clock {
+    padding: 0 14px;
+    margin: 5px 0;
+    border-radius: 10px;
+    color: @accent;
+    font-weight: bold;
+}
+#clock:hover { background: @surface; }
+
+#mpris {
+    padding: 0 12px;
+    margin: 5px 0 5px 6px;
+    border-radius: 10px;
+    color: @muted;
+    background: alpha(@amber, 0.08);
+    border: 1px solid alpha(@amber, 0.15);
+}
+#mpris.playing { color: @gold; }
+#mpris.paused { color: alpha(@muted, 0.7); }
+
+/* Right */
+#tray, #custom-clipboard, #idle_inhibitor, #cpu, #memory, #temperature, #disk,
+#pulseaudio, #network, #battery, #custom-notification, #custom-power {
+    padding: 0 10px;
+    margin: 5px 2px;
+    border-radius: 10px;
+    background: @surface;
     color: @text;
+    transition: all 0.2s ease;
 }
+#custom-clipboard:hover, #idle_inhibitor:hover, #cpu:hover, #memory:hover,
+#pulseaudio:hover, #network:hover, #battery:hover,
+#custom-notification:hover { background: @surface_hover; }
 
-#custom-amber { margin-left: 12px; color: @peach; font-weight: bold; }
+#tray { background: transparent; }
+#tray > .needs-attention { -gtk-icon-effect: highlight; }
+#tray menu { background: rgba(23, 23, 32, 0.97); color: @text; border: 1px solid alpha(@amber, 0.3); border-radius: 8px; }
+#tray menu menuitem:hover { background: @surface; color: @accent; }
+
+#custom-clipboard { color: @accent; }
+#idle_inhibitor { color: @muted; }
+#idle_inhibitor.activated { color: @black; background: @sungold; }
+#cpu { color: @sungold; }
+#memory { color: @gold; }
+#temperature { color: @amber; }
+#temperature.critical { color: @black; background: @ridge; }
+#disk { color: @accent; }
+#pulseaudio { color: @accent; }
+#pulseaudio.muted { color: @muted; }
+#network { color: @gold; }
+#network.disconnected { color: @ridge; }
+#battery { color: @amber; }
+#battery.charging, #battery.plugged { color: @sungold; }
+#battery.warning:not(.charging) { color: @black; background: @amber; }
+#battery.critical:not(.charging) {
+    color: @black;
+    background: @ridge;
+    animation: blink 1s steps(12) infinite alternate;
+}
+@keyframes blink { to { background: @rust; color: @text; } }
+
+#custom-notification { color: @accent; }
+#custom-notification.notification, #custom-notification.dnd-notification { color: @amber; }
+#custom-notification.dnd-none, #custom-notification.dnd-notification { color: @muted; }
+
+#custom-power {
+    margin-right: 6px;
+    color: @black;
+    background: @ridge;
+    font-size: 14px;
+}
+#custom-power:hover { background: @amber; }

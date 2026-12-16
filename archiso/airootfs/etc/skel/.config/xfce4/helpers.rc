@@ -1,0 +1,4 @@
+TerminalEmulator=kitty
+TerminalEmulatorDismissed=true
+WebBrowser=firefox
+FileManager=thunar

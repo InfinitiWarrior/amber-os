@@ -6,30 +6,57 @@ on a trusted machine or in a VM. Calamares is excluded from the image.
 
 ## Live desktop
 
+Press **Super+/** (or right-click the ▲ in the bar) for a searchable list of
+every keybind. The main ones:
+
 | Action | Shortcut or control |
 |---|---|
 | Kitty with Bash or Fish | Super+Enter or Super+Shift+Enter |
-| Application launcher | Super+Space, Super+R or the AmberOS label |
-| Alternate launcher (Rofi) | Super+Alt+Space |
+| Drop-down terminal | Super+D |
+| Application launcher | Super+Space, Super+R or the ▲ in the bar |
+| Alternate launcher or window switcher (Rofi) | Super+Alt+Space or Super+Tab |
 | Files or browser | Super+E or Super+B |
+| Clipboard history, delete entry, clear | Super+V, Super+Shift+V, Super+Ctrl+V |
+| Notification center or do not disturb | Super+N or Super+Shift+N, or the bell |
+| Screenshot region or screen to clipboard | Print or Shift+Print |
+| Screenshot region to file or annotate | Super+Print or Super+Shift+Print |
+| Color picker (copies hex) | Super+Shift+C |
+| Night light | Super+Ctrl+N |
+| Hide or show the bar | Super+W |
 | Focus | Super with arrow keys or H/J/K/L |
 | Move or resize | Super+Shift or Super+Ctrl with arrow keys |
-| Workspace or move to workspace | Super+1…0 or Super+Shift+1…0 |
-| Fullscreen, float or close | Super+F, Super+Shift+Space or Super+Q |
-| Connection profiles | Click the network indicator |
-| Audio mixer or mute | Click or right-click the volume indicator |
-| Log out, reboot or power off | Super+Shift+X or the power icon |
+| Workspace or move to workspace | Super+1…0 or Super+Shift+1…0, Super+scroll |
+| Previous workspace | Super+\` |
+| Scratchpad or send to it | Super+S or Super+Shift+S |
+| Fullscreen, float, pin or center | Super+F, Super+Shift+Space, Super+Shift+P or Super+C |
+| Close window | Super+Q |
+| Lock screen (installed system) | Super+Escape |
+| Lock, suspend, log out, reboot or power off | Super+Shift+X or the power icon |
 | Log out directly | Super+M or Super+Shift+E |
 
 The live profile in `archiso/airootfs/etc/skel/.config` is copied into the
-new user's home. Hyprland 0.57 reads `hypr/hyprland.lua`. The separate
-`dotfiles/` tree is not installed over it. The live session uses Wofi
-for both launch bindings, leaving Shift+Space with Super for floating.
-Super+L focuses right. Screen locking is omitted for the passwordless
-live session. Bluetooth and hardware-specific sensor widgets are deferred.
-Swaybg displays `archiso/airootfs/usr/share/amber/wallpaper.svg`. Replace
-that file to change the temporary desktop artwork. Swaybg works on the
-virtual display where Hyprpaper could not allocate a graphics buffer.
+new user's home. Hyprland 0.57 reads `hypr/hyprland.lua`; put personal
+additions in `hypr/local.lua`, which it loads last. The separate
+`dotfiles/` tree is not installed over it.
+
+The theme follows the AmberOS palette (amber `#FF9A17`, gold `#FFAC37`,
+accent `#FFBB6A`, ridge `#DE5E0C` on `#171720`/`#161620`) across Hyprland,
+Waybar, Wofi, Rofi, swaync, SwayOSD, Hyprlock, Kitty, GTK 3/4
+(adw-gtk3 plus `gtk.css`), Qt (qt5ct/qt6ct), Starship, Fish/Zsh/Bash,
+fzf, btop, tmux, git-delta, Neovim and fastfetch. Blur and shadows turn
+off inside virtual machines, and animations also turn off when
+`amber-desktop` falls back to Mesa software rendering.
+
+Clipboard history is kept by cliphist and survives closing the source
+app (wl-clip-persist). Volume and brightness keys show an on-screen meter.
+Screen locking and idle locking are disabled in the passwordless live
+session; on an installed system Hypridle dims after 4 minutes, locks
+after 5, turns the screen off after 6 and suspends after 30. Bluetooth is
+deferred. Swaybg displays `archiso/airootfs/usr/share/amber/wallpaper.png` by default.
+Right-click an image in Thunar and pick **Set as Wallpaper**, or run
+`amber-wallpaper <image>`; the choice is remembered and also used by the lock screen.
+Swaybg works on the virtual display where Hyprpaper could not allocate a
+graphics buffer.
 
 ## Recovery
 
