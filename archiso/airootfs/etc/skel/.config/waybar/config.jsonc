@@ -1,6 +1,3 @@
-// ~/.config/waybar/config.jsonc
-// Amber OS Waybar Configuration
-
 {
     "layer": "top",
     "position": "top",
@@ -10,140 +7,49 @@
     "margin-bottom": 2,
     "margin-left": 6,
     "margin-right": 6,
-    "modules-left": ["hyprland/workspaces", "hyprland/window"],
-    "modules-center": ["clock", "tray"],
-    "modules-right": ["pulseaudio", "network", "bluetooth", "battery", "cpu", "memory", "disk", "temperature", "custom/power"],
-    
+    "modules-left": ["custom/amber", "hyprland/workspaces", "hyprland/window"],
+    "modules-center": ["clock"],
+    "modules-right": ["tray", "pulseaudio", "network", "cpu", "memory", "custom/power"],
+    "custom/amber": {
+        "format": "◇ AmberOS",
+        "on-click": "wofi --show drun",
+        "tooltip-format": "Applications · Super + Space\nTerminal · Super + Enter"
+    },
     "hyprland/workspaces": {
         "disable-scroll": true,
         "all-outputs": true,
-        "format": "{icon}",
-        "format-icons": {
-            "1": "1",
-            "2": "2", 
-            "3": "3",
-            "4": "4",
-            "5": "5",
-            "6": "6",
-            "7": "7",
-            "8": "8",
-            "9": "9",
-            "10": "10",
-            "urgent": "!",
-            "active": "●",
-            "inactive": "○",
-            "special": "★"
-        },
-        "on-click": "activate",
-        "tooltip": true
+        "format": "{name}",
+        "on-click": "activate"
     },
-    
-    "hyprland/window": {
-        "format": "{}",
-        "max-length": 50,
-        "tooltip": true,
-        "format-icons": {
-            "floating": "⬜",
-            "tiling": "⬛",
-            "fullscreen": "⛶"
-        }
-    },
-    
+    "hyprland/window": { "max-length": 20 },
     "clock": {
-        "format": "{}",
-        "format-alt": "{}",
-        "tooltip-format": "<big>{:%A, %B %d, %Y}</big>\n{:%H:%M:%S}",
-        "interval": 1
+        "format": "{:%a %H:%M}",
+        "format-alt": "{:%Y-%m-%d}",
+        "tooltip-format": "{:%A, %B %d, %Y}"
     },
-    
-    "tray": {
-        "icon-size": 18,
-        "spacing": 6,
-        "icon-theme": "Bibata-Modern-Ice"
-    },
-    
+    "tray": { "icon-size": 18, "spacing": 6 },
     "pulseaudio": {
         "format": "{icon} {volume}%",
-        "format-bluetooth": "{icon} {volume}% 🎧",
-        "format-muted": "🔇 Muted",
-        "format-icons": {
-            "headphone": "🎧",
-            "handsfree": "🎧",
-            "headset": "🎧",
-            "phone": "📱",
-            "portable": "🎵",
-            "car": "🚗",
-            "default": ["🔈", "🔉", "🔊"]
-        },
+        "format-muted": "󰖁 Muted",
+        "format-icons": { "default": ["󰕿", "󰖀", "󰕾"] },
         "on-click": "pavucontrol",
+        "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
         "scroll-step": 5
     },
-    
     "network": {
-        "format": "{icon}",
-        "format-disconnected": "❌",
-        "format-icons": {
-            "wifi": ["📶", "📶", "📶", "📶"],
-            "ethernet": "🌐",
-            "tethering": "📱",
-            "vpn": "🔒"
-        },
-        "on-click": "nm-connection-editor",
-        "tooltip": true
+        "format-wifi": " {signalStrength}%",
+        "format-ethernet": "󰈀 Wired",
+        "format-linked": "{ifname}",
+        "format-disconnected": "Offline",
+        "tooltip-format": "{ifname} · {ipaddr}",
+        "tooltip-format-wifi": "{essid} · {ipaddr}",
+        "on-click": "nm-connection-editor"
     },
-    
-    "bluetooth": {
-        "format": "{icon}",
-        "format-disabled": "🔵",
-        "format-off": "⚪",
-        "format-icons": ["🔵", "🔵"],
-        "on-click": "blueman-manager"
-    },
-    
-    "battery": {
-        "format": "{icon} {capacity}%",
-        "format-charging": "⚡ {capacity}%",
-        "format-plugged": "🔌 {capacity}%",
-        "format-alt": "{time} {icon}",
-        "format-icons": ["🪫", "🔋", "🔋", "🔋", "🔋"],
-        "threshold": 15,
-        "states": {
-            "warning": 30,
-            "critical": 15
-        }
-    },
-    
-    "cpu": {
-        "format": "💻 {usage}%",
-        "tooltip": true,
-        "interval": 2
-    },
-    
-    "memory": {
-        "format": "🧠 {}%",
-        "tooltip": true,
-        "interval": 2
-    },
-    
-    "disk": {
-        "format": "💾 {}%",
-        "path": "/",
-        "tooltip": true,
-        "interval": 30
-    },
-    
-    "temperature": {
-        "format": "🌡 {temperatureC}°C",
-        "format-critical": "🔥 {temperatureC}°C",
-        "tooltip": true,
-        "interval": 5,
-        "thermal-zone": 0,
-        "hwmon-path": "/sys/class/hwmon/hwmon0/temp1_input"
-    },
-    
+    "cpu": { "format": " {usage}%", "interval": 5 },
+    "memory": { "format": " {}%", "interval": 5 },
     "custom/power": {
         "format": "⏻",
-        "on-click": "wlogout",
-        "tooltip": false
+        "on-click": "amber-power",
+        "tooltip-format": "Session · Super + Shift + X"
     }
 }

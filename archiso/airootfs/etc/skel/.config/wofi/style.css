@@ -1,0 +1,16 @@
+window {
+    font: 14px "JetBrainsMono Nerd Font", monospace;
+    background: #1e1e2e;
+    color: #cdd6f4;
+    border: 2px solid #89b4fa;
+    border-radius: 10px;
+}
+#input {
+    background: #313244;
+    color: #cdd6f4;
+    border: none;
+    margin: 8px;
+}
+#entry { padding: 5px 12px; }
+#entry:selected { background: #45475a; }
+#text:selected { color: #fab387; }

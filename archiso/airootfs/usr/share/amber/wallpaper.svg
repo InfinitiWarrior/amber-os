@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <defs>
+    <radialGradient id="background" cy="45%" r="68%">
+      <stop stop-color="#29283d"/>
+      <stop offset="1" stop-color="#11111b"/>
+    </radialGradient>
+    <linearGradient id="amber" x2="0" y2="1">
+      <stop stop-color="#f9e2af"/>
+      <stop offset="1" stop-color="#ed9250"/>
+    </linearGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#background)"/>
+  <!-- Temporary wallpaper based on the nested diamond in logo.txt. -->
+  <g transform="translate(960 492)" fill="none" stroke="url(#amber)" stroke-width="8">
+    <path d="M0 -88 76 0 0 88 -76 0Z M0 -54 46 0 0 54 -46 0Z"/>
+    <path d="M-76 0H76" stroke="#fab387"/>
+  </g>
+  <text x="960" y="662" text-anchor="middle" fill="#cdd6f4"
+        font-family="Inter, sans-serif" font-size="54" font-weight="600" letter-spacing="2">Amber<tspan fill="#fab387">OS</tspan></text>
+</svg>

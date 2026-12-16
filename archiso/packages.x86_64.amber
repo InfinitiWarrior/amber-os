@@ -1,6 +1,7 @@
-# Tools provided by the [amber] repo. Built via repo/build-repo.sh.
-# Append these to packages.x86_64 ONLY after [amber] is wired into pacman.conf
-# and the packages exist in repo/x86_64/.
-nuclei
-feroxbuster
-# calamares      # <- build this into [amber] first if you want the graphical installer
+# Local packages built and installed by build.sh. Use recipe directory names.
+amber-live
+
+# Deferred recipes
+# calamares
+# amber-nuclei
+# amber-feroxbuster

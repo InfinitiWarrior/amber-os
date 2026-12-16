@@ -1,1 +1,1 @@
-../amber-live-user.service
+/usr/lib/systemd/system/amber-live-user.service
