@@ -1,16 +1,36 @@
+/* AmberOS launcher */
+* { font-family: "Inter", "JetBrainsMono Nerd Font", sans-serif; font-size: 14px; }
+
 window {
-    font: 14px "JetBrainsMono Nerd Font", monospace;
-    background: #1e1e2e;
-    color: #cdd6f4;
-    border: 2px solid #89b4fa;
-    border-radius: 10px;
+    background: rgba(23, 23, 32, 0.9);
+    border: 1px solid rgba(255, 154, 23, 0.45);
+    border-radius: 16px;
 }
+#outer-box { padding: 14px; }
 #input {
-    background: #313244;
-    color: #cdd6f4;
+    margin-bottom: 10px;
+    padding: 10px 14px;
     border: none;
-    margin: 8px;
+    border-radius: 11px;
+    background: #272732;
+    color: #E6E5F6;
+    caret-color: #FF9A17;
+    box-shadow: none;
 }
-#entry { padding: 5px 12px; }
-#entry:selected { background: #45475a; }
-#text:selected { color: #fab387; }
+#input:focus { box-shadow: inset 0 0 0 1px #FF9A17; }
+#input image { color: #FFBB6A; }
+#scroll { margin: 0; }
+#entry {
+    padding: 7px 10px;
+    margin: 1px 0;
+    border-radius: 10px;
+    background: transparent;
+}
+#entry image { margin-right: 10px; }
+#entry:selected {
+    background: linear-gradient(90deg, rgba(255, 154, 23, 0.22), rgba(222, 94, 12, 0.08));
+    box-shadow: inset 3px 0 0 #FF9A17;
+    outline: none;
+}
+#text { color: #E6E5F6; }
+#entry:selected #text { color: #FFBB6A; font-weight: 600; }

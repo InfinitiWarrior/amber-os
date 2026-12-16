@@ -1,0 +1,46 @@
+/* AmberOS Rofi theme */
+* {
+    bg:       rgba(23, 23, 32, 92%);
+    surface:  #272732;
+    fg:       #E6E5F6;
+    muted:    #AAA9B7;
+    amber:    #FF9A17;
+    accent:   #FFBB6A;
+    ridge:    #DE5E0C;
+    black:    #080705;
+    font:     "Inter 12";
+    background-color: transparent;
+    text-color: @fg;
+}
+window {
+    width: 640px;
+    border: 1px;
+    border-color: rgba(255, 154, 23, 45%);
+    border-radius: 16px;
+    background-color: @bg;
+    padding: 16px;
+}
+mainbox { spacing: 12px; children: [ inputbar, mode-switcher, listview ]; }
+inputbar {
+    padding: 10px 14px;
+    border-radius: 11px;
+    background-color: @surface;
+    spacing: 10px;
+    children: [ prompt, entry ];
+}
+prompt { text-color: @amber; }
+entry { placeholder: "Search"; placeholder-color: @muted; cursor-color: @amber; }
+mode-switcher { spacing: 8px; }
+button { padding: 6px; border-radius: 9px; text-color: @muted; background-color: @surface; }
+button selected { text-color: @black; background-color: @amber; }
+listview { lines: 8; columns: 1; spacing: 2px; fixed-height: true; scrollbar: false; }
+element { padding: 8px 10px; border-radius: 10px; spacing: 10px; }
+element-icon { size: 26px; }
+element-text { vertical-align: 0.5; }
+element selected {
+    background-color: rgba(255, 154, 23, 20%);
+    border: 0 0 0 3px;
+    border-color: @amber;
+}
+element selected element-text { text-color: @accent; }
+message { padding: 8px; border-radius: 10px; background-color: @surface; }

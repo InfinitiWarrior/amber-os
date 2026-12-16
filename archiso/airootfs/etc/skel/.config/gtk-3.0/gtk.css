@@ -1,0 +1,34 @@
+/* AmberOS colors for adw-gtk3 (GTK 3) and libadwaita (GTK 4) */
+@define-color accent_color #FFBB6A;
+@define-color accent_bg_color #FF9A17;
+@define-color accent_fg_color #080705;
+@define-color destructive_color #FF7A3D;
+@define-color destructive_bg_color #DE5E0C;
+@define-color destructive_fg_color #080705;
+@define-color success_color #A9B665;
+@define-color warning_color #FFB328;
+@define-color error_color #FF7A3D;
+
+@define-color window_bg_color #171720;
+@define-color window_fg_color #E6E5F6;
+@define-color view_bg_color #161620;
+@define-color view_fg_color #E6E5F6;
+@define-color headerbar_bg_color #272732;
+@define-color headerbar_fg_color #E6E5F6;
+@define-color headerbar_backdrop_color #171720;
+@define-color headerbar_border_color #272732;
+@define-color sidebar_bg_color #1C1C26;
+@define-color sidebar_fg_color #E6E5F6;
+@define-color sidebar_backdrop_color #171720;
+@define-color secondary_sidebar_bg_color #1A1A23;
+@define-color secondary_sidebar_fg_color #E6E5F6;
+@define-color card_bg_color #22222C;
+@define-color card_fg_color #E6E5F6;
+@define-color dialog_bg_color #1C1C26;
+@define-color dialog_fg_color #E6E5F6;
+@define-color popover_bg_color #1C1C26;
+@define-color popover_fg_color #E6E5F6;
+@define-color thumbnail_bg_color #22222C;
+@define-color thumbnail_fg_color #E6E5F6;
+@define-color shade_color rgba(8, 7, 5, 0.36);
+@define-color scrollbar_outline_color rgba(8, 7, 5, 0.5);

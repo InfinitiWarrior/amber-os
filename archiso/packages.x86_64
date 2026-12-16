@@ -60,6 +60,8 @@ polkit
 bash-completion
 zsh
 zsh-completions
+zsh-autosuggestions
+zsh-syntax-highlighting
 fish
 man-db
 man-pages
@@ -121,7 +123,8 @@ xdg-desktop-portal-hyprland
 xdg-desktop-portal-gtk
 waybar
 wofi
-mako
+swaync
+swayosd
 libnotify
 brightnessctl
 playerctl
@@ -131,6 +134,9 @@ slurp
 swappy
 wl-clipboard
 cliphist
+wl-clip-persist
+hyprsunset
+xdg-user-dirs
 polkit-gnome
 qt5-wayland
 qt6-wayland
@@ -164,6 +170,8 @@ cantarell-fonts
 adobe-source-code-pro-fonts
 
 # --- theming ---
+papirus-icon-theme
+adw-gtk-theme
 gtk3
 gtk4
 libadwaita
@@ -174,6 +182,8 @@ gnome-themes-extra
 kvantum
 
 # --- apps ---
+imv
+mpv
 firefox
 thunar
 thunar-archive-plugin

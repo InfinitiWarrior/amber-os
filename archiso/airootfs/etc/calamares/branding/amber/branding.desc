@@ -28,10 +28,10 @@ images:
     productWelcome:         "squid.png"
 
 style:
-    SidebarBackground:          "#1e1e2e"
-    SidebarText:                "#cdd6f4"
-    SidebarTextCurrent:         "#1e1e2e"
-    SidebarBackgroundCurrent:   "#89b4fa"
+    SidebarBackground:          "#171720"
+    SidebarText:                "#E6E5F6"
+    SidebarTextCurrent:         "#171720"
+    SidebarBackgroundCurrent:   "#FF9A17"
 
 slideshow:     "show.qml"
 slideshowAPI:  2

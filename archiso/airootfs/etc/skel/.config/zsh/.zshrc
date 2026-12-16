@@ -1,130 +1,79 @@
-# ~/.config/zsh/.zshrc
-# Amber OS Zsh Configuration
+# ~/.zshrc (AmberOS). Personal additions: ~/.zshrc.local
+[[ -o interactive ]] || return
 
-# Oh My Zsh
-export ZSH="$HOME/.oh-my-zsh"
-ZSH_THEME=""
-
-# Plugins
-plugins=(
-    git
-    docker
-    docker-compose
-    kubectl
-    fzf
-    zoxide
-    atuin
-    direnv
-    command-not-found
-    colored-man-pages
-    extract
-    sudo
-    zsh-autosuggestions
-    zsh-syntax-highlighting
-    zsh-completions
-)
-
-[[ -r "$ZSH/oh-my-zsh.sh" ]] && source "$ZSH/oh-my-zsh.sh"
-
-# Starship prompt
-eval "$(starship init zsh)"
-
-# Zoxide
-eval "$(zoxide init zsh)"
-
-# Atuin
-(( $+commands[atuin] )) && eval "$(atuin init zsh)"
-
-# Direnv
-eval "$(direnv hook zsh)"
-
-# Aliases
-alias ls='eza --icons --group-directories-first'
-alias ll='eza -la --icons --group-directories-first'
-alias lt='eza --tree --icons --group-directories-first'
-alias cat='bat --style=auto'
-alias grep='rg'
-alias find='fd'
-alias top='btop'
-alias ssh='kitten ssh'
-alias vim='nvim'
-alias vi='nvim'
-alias cls='clear'
-alias ..='cd ..'
-alias ...='cd ../..'
-alias ....='cd ../../..'
-
-# Git aliases
-alias gs='git status'
-alias ga='git add'
-alias gc='git commit'
-alias gp='git push'
-alias gl='git log --oneline --graph --decorate -20'
-alias gd='git diff'
-alias gco='git checkout'
-alias gb='git branch'
-
-# Docker aliases
-alias d='docker'
-alias dc='docker-compose'
-alias dps='docker ps'
-alias di='docker images'
-alias dex='docker exec -it'
-
-# Functions
-mkcd() { mkdir -p "$1" && cd "$1"; }
-extract() {
-    if [ -f $1 ]; then
-        case $1 in
-            *.tar.bz2) tar xjf $1 ;;
-            *.tar.gz) tar xzf $1 ;;
-            *.bz2) bunzip2 $1 ;;
-            *.rar) unrar x $1 ;;
-            *.gz) gunzip $1 ;;
-            *.tar) tar xf $1 ;;
-            *.tbz2) tar xjf $1 ;;
-            *.tgz) tar xzf $1 ;;
-            *.zip) unzip $1 ;;
-            *.Z) uncompress $1 ;;
-            *.7z) 7z x $1 ;;
-            *) echo "'$1' cannot be extracted via extract()" ;;
-        esac
-    else
-        echo "'$1' is not a valid file"
-    fi
-}
-
-# Environment
-export EDITOR=nvim
-export VISUAL=nvim
-export BROWSER=firefox
-export TERMINAL=kitty
-export PAGER=less
-export MANPAGER='nvim +Man!'
-
-# FZF
-export FZF_DEFAULT_COMMAND='fd --type f --hidden --follow --exclude .git'
-export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
-export FZF_ALT_C_COMMAND='fd --type d --hidden --follow --exclude .git'
+source "$HOME/.config/shell/amber.sh"
 
 # History
+HISTFILE="$HOME/.zsh_history"
 HISTSIZE=100000
 SAVEHIST=100000
-setopt HIST_IGNORE_ALL_DUPS
-setopt HIST_SAVE_NO_DUPS
-setopt HIST_FIND_NO_DUPS
-setopt SHARE_HISTORY
-setopt INC_APPEND_HISTORY
+setopt HIST_IGNORE_ALL_DUPS HIST_SAVE_NO_DUPS HIST_FIND_NO_DUPS HIST_IGNORE_SPACE
+setopt SHARE_HISTORY INC_APPEND_HISTORY EXTENDED_HISTORY
+setopt AUTO_CD AUTO_PUSHD PUSHD_IGNORE_DUPS INTERACTIVE_COMMENTS NO_BEEP
 
 # Completion
-autoload -Uz compinit
-compinit
+fpath=(/usr/share/zsh/site-functions $fpath)
+autoload -Uz compinit && compinit -d "${XDG_CACHE_HOME:-$HOME/.cache}/zcompdump"
 zstyle ':completion:*' menu select
-zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'
+zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}' 'r:|[._-]=* r:|=*'
+zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
+zstyle ':completion:*' group-name ''
+zstyle ':completion:*:descriptions' format '%F{#FF9A17}── %d ──%f'
+zstyle ':completion:*:warnings' format '%F{#DE5E0C}no matches%f'
+zstyle ':completion:*' use-cache on
+zstyle ':completion:*' cache-path "${XDG_CACHE_HOME:-$HOME/.cache}/zsh"
 
-# Keybindings
-bindkey '^[[A' up-line-or-history
-bindkey '^[[B' down-line-or-history
+# Keys: emacs mode, history search on arrows, Ctrl+arrows by word
+bindkey -e
+autoload -Uz up-line-or-beginning-search down-line-or-beginning-search
+zle -N up-line-or-beginning-search
+zle -N down-line-or-beginning-search
+bindkey '^[[A' up-line-or-beginning-search
+bindkey '^[[B' down-line-or-beginning-search
+bindkey '^[[1;5C' forward-word
+bindkey '^[[1;5D' backward-word
+bindkey '^[[H' beginning-of-line
+bindkey '^[[F' end-of-line
+bindkey '^[[3~' delete-char
 
-# Load local config if exists
-if [[ -f ~/.zshrc.local ]]; then source ~/.zshrc.local; fi
+# Esc Esc puts sudo in front of the current or previous command.
+sudo-command-line() {
+    [[ -z $BUFFER ]] && BUFFER=$(fc -ln -1)
+    [[ $BUFFER == sudo\ * ]] && BUFFER=${BUFFER#sudo } || BUFFER="sudo $BUFFER"
+    CURSOR=${#BUFFER}
+}
+zle -N sudo-command-line
+bindkey '\e\e' sudo-command-line
+
+# Tools
+(( $+commands[fzf] )) && source <(fzf --zsh)
+(( $+commands[zoxide] )) && eval "$(zoxide init zsh)"
+(( $+commands[atuin] )) && eval "$(atuin init zsh --disable-up-arrow)"
+(( $+commands[direnv] )) && eval "$(direnv hook zsh)"
+[[ -r /usr/share/doc/pkgfile/command-not-found.zsh ]] && source /usr/share/doc/pkgfile/command-not-found.zsh
+
+# Plugins (from the Arch packages; loaded last, highlighting after suggestions)
+ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=#5C5B6B'
+ZSH_AUTOSUGGEST_STRATEGY=(history completion)
+[[ -r /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh ]] &&
+    source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
+if [[ -r /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]]; then
+    source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+    ZSH_HIGHLIGHT_STYLES[command]='fg=#FFBB6A'
+    ZSH_HIGHLIGHT_STYLES[builtin]='fg=#FFAC37'
+    ZSH_HIGHLIGHT_STYLES[alias]='fg=#FFBB6A'
+    ZSH_HIGHLIGHT_STYLES[function]='fg=#FFAC37'
+    ZSH_HIGHLIGHT_STYLES[precommand]='fg=#FF9A17,italic'
+    ZSH_HIGHLIGHT_STYLES[reserved-word]='fg=#FF9A17'
+    ZSH_HIGHLIGHT_STYLES[unknown-token]='fg=#DE5E0C,bold'
+    ZSH_HIGHLIGHT_STYLES[path]='fg=#E6E5F6,underline'
+    ZSH_HIGHLIGHT_STYLES[single-quoted-argument]='fg=#A9B665'
+    ZSH_HIGHLIGHT_STYLES[double-quoted-argument]='fg=#A9B665'
+    ZSH_HIGHLIGHT_STYLES[comment]='fg=#5C5B6B,italic'
+    ZSH_HIGHLIGHT_STYLES[single-hyphen-option]='fg=#AAA9B7'
+    ZSH_HIGHLIGHT_STYLES[double-hyphen-option]='fg=#AAA9B7'
+fi
+
+(( $+commands[starship] )) && eval "$(starship init zsh)"
+
+[[ -f ~/.zshrc.local ]] && source ~/.zshrc.local

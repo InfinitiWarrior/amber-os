@@ -1,0 +1,120 @@
+# AmberOS prompt
+"$schema" = "https://starship.rs/config-schema.json"
+palette = "amber"
+add_newline = true
+format = """
+[](amber)$os$username$hostname[](bg:copper fg:amber)$directory[](fg:copper bg:surface)\
+$git_branch$git_status[](fg:surface)\
+$python$nodejs$rust$golang$lua$c$docker_context\
+$fill$cmd_duration$jobs$status$time
+$character"""
+
+[palettes.amber]
+amber = "#FF9A17"
+gold = "#FFAC37"
+accent = "#FFBB6A"
+copper = "#BC4900"
+ridge = "#DE5E0C"
+surface = "#272732"
+text = "#E6E5F6"
+muted = "#AAA9B7"
+black = "#080705"
+
+[os]
+disabled = false
+style = "bg:amber fg:black"
+format = "[$symbol ]($style)"
+
+[os.symbols]
+Arch = "󰣇"
+Linux = ""
+
+[username]
+style_user = "bg:amber fg:black bold"
+style_root = "bg:amber fg:#B43E0B bold"
+format = "[$user]($style)"
+show_always = false
+
+[hostname]
+ssh_only = true
+style = "bg:amber fg:black"
+format = "[@$hostname ]($style)"
+
+[directory]
+style = "bg:copper fg:#FFFBF3 bold"
+format = "[ $path ]($style)[$read_only]($read_only_style)"
+read_only = " 󰌾"
+read_only_style = "bg:copper fg:accent"
+truncation_length = 3
+truncation_symbol = "…/"
+
+[directory.substitutions]
+"Documents" = "󰈙 "
+"Downloads" = " "
+"Pictures" = " "
+"projects" = "󰲋 "
+
+[git_branch]
+symbol = ""
+style = "bg:surface fg:accent"
+format = "[ $symbol $branch ]($style)"
+
+[git_status]
+style = "bg:surface fg:ridge"
+format = "[($all_status$ahead_behind )]($style)"
+
+[python]
+format = "[$symbol$version](fg:gold) "
+symbol = " "
+
+[nodejs]
+format = "[$symbol$version](fg:gold) "
+symbol = " "
+
+[rust]
+format = "[$symbol$version](fg:gold) "
+symbol = " "
+
+[golang]
+format = "[$symbol$version](fg:gold) "
+symbol = " "
+
+[lua]
+format = "[$symbol$version](fg:gold) "
+symbol = " "
+
+[c]
+format = "[$symbol$version](fg:gold) "
+symbol = " "
+
+[docker_context]
+format = "[$symbol$context](fg:gold) "
+symbol = " "
+
+[fill]
+symbol = " "
+
+[cmd_duration]
+min_time = 2000
+style = "fg:muted"
+format = "[󱦟 $duration ]($style)"
+
+[jobs]
+style = "fg:accent"
+format = "[$symbol$number ]($style)"
+
+[status]
+disabled = false
+style = "fg:ridge"
+format = "[✘ $status ]($style)"
+
+[time]
+disabled = false
+style = "fg:muted"
+format = "[ $time]($style)"
+time_format = "%H:%M"
+
+[character]
+success_symbol = "[❯](bold gold)"
+error_symbol = "[❯](bold ridge)"
+vimcmd_symbol = "[❮](bold accent)"

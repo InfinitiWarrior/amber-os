@@ -15,7 +15,7 @@ Presentation {
         Text {
             anchors.centerIn: parent
             text: "Installing amber-os"
-            color: "#ffb000"
+            color: "#FF9A17"
             font.pixelSize: 28
         }
     }
@@ -23,7 +23,7 @@ Presentation {
         Text {
             anchors.centerIn: parent
             text: "A rolling, Arch-based system"
-            color: "#ffd166"
+            color: "#FFBB6A"
             font.pixelSize: 20
         }
     }

@@ -1,91 +1,40 @@
-// ~/.config/fastfetch/config.jsonc
-// Amber OS Fastfetch Configuration
-
+// AmberOS fastfetch
 {
     "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
     "logo": {
         "type": "file",
         "source": "/usr/share/amber/logo.txt",
-        "color": {
-            "1": "38;2;255;176;0",
-            "2": "38;2;255;214;102",
-            "3": "38;2;181;107;0"
-        },
-        "padding": {
-            "top": 2,
-            "left": 2,
-            "right": 2
-        }
+        "color": { "1": "38;2;255;154;23", "2": "38;2;255;179;40", "3": "38;2;188;73;0" },
+        "padding": { "top": 1, "left": 2, "right": 3 }
     },
     "display": {
         "separator": "  ",
-        "color": "blue"
+        "color": { "keys": "38;2;255;154;23", "title": "38;2;255;187;106" },
+        "key": { "width": 12 },
+        "bar": { "char": { "elapsed": "■", "total": "□" } },
+        "percent": { "type": 3, "color": { "green": "38;2;255;179;40", "yellow": "38;2;255;154;23", "red": "38;2;222;94;12" } }
     },
     "modules": [
-        {
-            "type": "title",
-            "format": "{##f5c2e7}amber-os{#} {##89b4fa}v{version}{#}",
-            "color": "magenta"
-        },
-        {
-            "type": "os",
-            "format": "OS: {name} {version} ({codename})"
-        },
-        {
-            "type": "host"
-        },
-        {
-            "type": "kernel"
-        },
-        {
-            "type": "uptime"
-        },
-        {
-            "type": "packages",
-            "format": "Packages: {count} ({managers})"
-        },
-        {
-            "type": "shell"
-        },
-        {
-            "type": "de"
-        },
-        {
-            "type": "wm"
-        },
-        {
-            "type": "theme"
-        },
-        {
-            "type": "icons"
-        },
-        {
-            "type": "font"
-        },
-        {
-            "type": "terminal"
-        },
-        {
-            "type": "cpu",
-            "format": "CPU: {name} ({cores}) @ {freq} GHz"
-        },
-        {
-            "type": "gpu",
-            "format": "GPU: {name}"
-        },
-        {
-            "type": "memory",
-            "format": "RAM: {used} / {total}"
-        },
-        {
-            "type": "disk",
-            "format": "Disk: {used} / {total} ({percentage_used}%)"
-        },
-        {
-            "type": "localip"
-        },
-        {
-            "type": "battery"
-        }
+        { "type": "title", "format": "{user-name-colored}{at-symbol-colored}{host-name-colored}" },
+        { "type": "separator", "string": "─", "outputColor": "38;2;188;73;0" },
+        { "type": "os", "key": " os" },
+        { "type": "kernel", "key": " kernel" },
+        { "type": "uptime", "key": " uptime" },
+        { "type": "packages", "key": " packages" },
+        { "type": "shell", "key": " shell" },
+        { "type": "wm", "key": " wm" },
+        { "type": "terminal", "key": " terminal" },
+        { "type": "theme", "key": " theme" },
+        { "type": "icons", "key": " icons" },
+        { "type": "font", "key": " font" },
+        { "type": "separator", "string": "─", "outputColor": "38;2;188;73;0" },
+        { "type": "cpu", "key": " cpu", "format": "{name} ({cores-logical})" },
+        { "type": "gpu", "key": " gpu", "format": "{name}" },
+        { "type": "memory", "key": " memory", "format": "{used} / {total} {percentage}" },
+        { "type": "disk", "key": " disk", "folders": "/", "format": "{size-used} / {size-total} {size-percentage}" },
+        { "type": "battery", "key": " battery" },
+        { "type": "localip", "key": " network", "compact": true },
+        "break",
+        { "type": "colors", "symbol": "circle", "paddingLeft": 14 }
     ]
 }

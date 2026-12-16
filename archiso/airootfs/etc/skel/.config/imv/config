@@ -1,0 +1,12 @@
+[options]
+background = 161620
+overlay = false
+overlay_font = Inter:12
+overlay_text_color = E6E5F6
+overlay_background_color = 171720
+overlay_background_alpha = cc
+suppress_default_binds = false
+
+[binds]
+<Shift+D> = exec rm "$imv_current_file"; close
+<Ctrl+c> = exec wl-copy < "$imv_current_file"
