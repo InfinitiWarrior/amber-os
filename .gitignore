@@ -20,3 +20,6 @@ repo/pkgbuilds/**/*.tar.zst
 *.swp
 *~
 .DS_Storeout/
+
+# Build output logs are not source
+*.log
