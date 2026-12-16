@@ -1,0 +1,30 @@
+[Unit]
+Description=AmberOS live Hyprland desktop on TTY7
+ConditionKernelCommandLine=!amber.text
+Requires=amber-live-user.service
+After=amber-live-user.service systemd-user-sessions.service getty@tty1.service
+
+[Service]
+User=amber
+WorkingDirectory=~
+PAMName=login
+TTYPath=/dev/tty7
+StandardInput=tty
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=amber-desktop
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+Environment=XDG_SESSION_TYPE=wayland XDG_SESSION_DESKTOP=Hyprland XDG_CURRENT_DESKTOP=Hyprland
+Environment=XDG_SEAT=seat0 XDG_VTNR=7
+ExecStartPre=+/usr/bin/chvt 7
+# Bypass the upstream watchdog so even an early crash returns to the console.
+# Drop PAM's ambient CAP_WAKE_ALARM. Bubblewrap rejects inherited privileges
+# when GTK starts its sandboxed icon loaders.
+ExecStart=/usr/bin/setpriv --ambient-caps=-all --inh-caps=-all /usr/lib/amber/amber-desktop
+Restart=no
+ExecStopPost=+/usr/bin/chvt 1
+
+[Install]
+WantedBy=graphical.target

@@ -1,9 +1,100 @@
 # AmberOS live ISO
 
-Phase 1 boots to the `amber` Bash session on TTY1. The live console has
-passwordless sudo access. Use it on a trusted machine or in a VM. Hyprland
-is installed but starts only if launched manually. Its existing configuration
-still needs migration. Calamares is excluded from this image.
+The first UEFI entry starts Hyprland on TTY7 as `amber`. The same account
+has an independent Bash login on TTY1 with passwordless sudo. Use the ISO
+on a trusted machine or in a VM. Calamares is excluded from the image.
+
+## Live desktop
+
+| Action | Shortcut or control |
+|---|---|
+| Kitty with Bash or Fish | Super+Enter or Super+Shift+Enter |
+| Application launcher | Super+Space, Super+R or the AmberOS label |
+| Alternate launcher (Rofi) | Super+Alt+Space |
+| Files or browser | Super+E or Super+B |
+| Focus | Super with arrow keys or H/J/K/L |
+| Move or resize | Super+Shift or Super+Ctrl with arrow keys |
+| Workspace or move to workspace | Super+1…0 or Super+Shift+1…0 |
+| Fullscreen, float or close | Super+F, Super+Shift+Space or Super+Q |
+| Connection profiles | Click the network indicator |
+| Audio mixer or mute | Click or right-click the volume indicator |
+| Log out, reboot or power off | Super+Shift+X or the power icon |
+| Log out directly | Super+M or Super+Shift+E |
+
+The live profile in `archiso/airootfs/etc/skel/.config` is copied into the
+new user's home. Hyprland 0.57 reads `hypr/hyprland.lua`. The separate
+`dotfiles/` tree is not installed over it. The live session uses Wofi
+for both launch bindings, leaving Shift+Space with Super for floating.
+Super+L focuses right. Screen locking is omitted for the passwordless
+live session. Bluetooth and hardware-specific sensor widgets are deferred.
+Swaybg displays `archiso/airootfs/usr/share/amber/wallpaper.svg`. Replace
+that file to change the temporary desktop artwork. Swaybg works on the
+virtual display where Hyprpaper could not allocate a graphics buffer.
+
+## Recovery
+
+Use Ctrl+Alt+F1 for the console and Ctrl+Alt+F7 to return to a running
+desktop. If your VM intercepts those keys, use its send-key menu.
+The UEFI entry **AmberOS live console** adds `amber.text` to skip graphics
+for that boot. The same parameter can be appended manually.
+
+`amber-desktop.service` starts once after live user creation. PAM and
+logind manage the session. The service drops inherited capabilities with
+`setpriv` so GTK can run its sandboxed image loaders. It starts Hyprland
+without the upstream launcher's crash retries. Logout or failure switches to TTY1.
+On a normal desktop boot, diagnose and retry from there with
+
+```sh
+journalctl -b -u amber-desktop.service --no-pager
+cat "$XDG_RUNTIME_DIR/amber-desktop.log"
+Hyprland --verify-config -c "$HOME/.config/hypr/hyprland.lua"
+sudo systemctl start amber-desktop.service
+```
+
+If you selected the console entry, reboot into the desktop entry to retry.
+
+## VMware graphics
+
+Boot **AmberOS live desktop** with UEFI, Secure Boot off and VMware's
+**Accelerate 3D graphics** enabled first. Use the same entry for a second
+test after powering off the VM and disabling 3D. Neither test needs a disk.
+
+The live launcher checks for a single VMware SVGA PCI display bound to
+`vmwgfx`. It waits up to five seconds for its DRM card, then checks the
+matching EGL device as `amber` before starting Hyprland. A successful
+GLES check leaves Mesa's default driver in place. If that device cannot
+initialize, the launcher tests and selects `kms_swrast` for this session.
+An unmatched EGL device leaves Hyprland's normal GBM path in control.
+Other display hardware and multi-GPU systems keep their usual settings.
+
+In Kitty or on TTY1, inspect the latest startup and test the device again
+without opening a second compositor.
+
+```sh
+cat "$XDG_RUNTIME_DIR/amber-desktop.log"
+journalctl -b -t amber-desktop --no-pager
+/usr/lib/amber/amber-desktop --check
+```
+
+Run the standalone check on TTY1 to avoid inheriting any desktop driver
+override. The startup log records the selected card, EGL errors and renderer
+when the VMware check runs. Look for an SVGA renderer with acceleration or
+`llvmpipe` for software rendering. A passing check covers initialization only.
+Confirm the wallpaper, Waybar, Super+Enter and Super+Space work.
+
+If a later renderer failure still occurs, select the desktop entry in
+systemd-boot, press **e**, append a space and `amber.vmware=software`,
+then press **Enter**. This requests software rendering for that boot only
+and still requires the VMware display check. Collect the startup log before
+restarting the service or rebooting. For additional diagnostics use
+
+```sh
+lspci -nnk | grep -A3 -Ei 'VGA|3D controller|Display controller'
+ls -l /dev/dri /dev/dri/by-path
+journalctl -b -k -g 'vmwgfx|SVGA|drm' --no-pager
+eglinfo -B -a gles
+coredumpctl info Hyprland --no-pager
+```
 
 ## Build
 
@@ -11,7 +102,7 @@ Use an up-to-date x86_64 Arch Linux host with working Pacman mirrors, an
 initialized Arch keyring and network access. Install the build tools once:
 
 ```sh
-sudo pacman -Syu --needed archiso base-devel dosfstools mtools shadow
+sudo pacman -Syu --needed archiso base-devel dosfstools mtools shadow libglvnd
 ```
 
 Run the build as a regular user with subordinate UID and GID ranges in
@@ -22,7 +113,7 @@ Allow about 20 GiB of free space for packages, staging and output.
 ./build.sh
 ```
 
-The script prints the final path under `out/amber-os-YYYY.MM.DD-x86_64.iso`.
+The script prints the final path under `out/amber-os-live-vmfix-YYYY.MM.DD-x86_64.iso`.
 A successful rebuild on the same UTC date replaces that day's image.
 Each build uses a fresh directory under `work/` for the local repository,
 Pacman configuration and Archiso staging. Successful builds remove the
@@ -38,22 +129,26 @@ versions and ISO contents can change between builds.
 
 Attach the ISO to a new x86_64 VM as its optical drive, use UEFI with Secure
 Boot disabled, enable a network adapter and select the first boot entry.
-No virtual hard disk is required. At the live prompt, check:
+No virtual hard disk is required. Open Kitty and check
 
 ```sh
 whoami
+hyprctl configerrors
+systemctl --user is-active pipewire pipewire-pulse wireplumber
+wpctl status
+notify-send AmberOS "Notifications work"
 cat /etc/os-release
 findmnt /
 nmcli device status
 systemctl status pacman-init.service
 sudo pacman -Syw --noconfirm tree
-systemctl poweroff
 ```
 
 Pacman key initialization may still be running when the prompt first appears.
 Wait for `pacman-init.service` to finish before the download check. The
 Pacman command refreshes the live databases and verifies a package download.
-To test reboot, use `systemctl reboot` before the shutdown check.
+Test logout, restart the desktop from TTY1, then use the power menu for
+reboot and power off.
 
 On QEMU with OVMF, systemd 262 can report a failed `systemd-loop@` unit
 while probing the virtual CD-ROM for partitions. In the Phase 1 boot test,

@@ -12,6 +12,7 @@ mkinitcpio-archiso
 mkinitcpio-nfs-utils
 systemd
 systemd-sysvcompat
+kbd
 intel-ucode
 amd-ucode
 arch-install-scripts
@@ -111,7 +112,7 @@ tmux
 
 # --- Hyprland desktop ---
 hyprland
-hyprpaper
+swaybg
 hyprlock
 hypridle
 hyprpicker
@@ -120,6 +121,10 @@ xdg-desktop-portal-hyprland
 xdg-desktop-portal-gtk
 waybar
 wofi
+mako
+libnotify
+brightnessctl
+playerctl
 rofi
 grim
 slurp

@@ -24,7 +24,7 @@ plugins=(
     zsh-completions
 )
 
-source $ZSH/oh-my-zsh.sh
+[[ -r "$ZSH/oh-my-zsh.sh" ]] && source "$ZSH/oh-my-zsh.sh"
 
 # Starship prompt
 eval "$(starship init zsh)"
@@ -33,7 +33,7 @@ eval "$(starship init zsh)"
 eval "$(zoxide init zsh)"
 
 # Atuin
-eval "$(atuin init zsh)"
+(( $+commands[atuin] )) && eval "$(atuin init zsh)"
 
 # Direnv
 eval "$(direnv hook zsh)"
@@ -45,15 +45,10 @@ alias lt='eza --tree --icons --group-directories-first'
 alias cat='bat --style=auto'
 alias grep='rg'
 alias find='fd'
-alias ps='procs'
 alias top='btop'
-alias df='duf'
-alias du='dust'
-alias ping='gping'
 alias ssh='kitten ssh'
 alias vim='nvim'
 alias vi='nvim'
-alias code='code --ozone-platform=wayland'
 alias cls='clear'
 alias ..='cd ..'
 alias ...='cd ../..'
@@ -75,13 +70,6 @@ alias dc='docker-compose'
 alias dps='docker ps'
 alias di='docker images'
 alias dex='docker exec -it'
-
-# Kubernetes aliases
-alias k='kubectl'
-alias kg='kubectl get'
-alias kd='kubectl describe'
-alias kl='kubectl logs'
-alias kex='kubectl exec -it'
 
 # Functions
 mkcd() { mkdir -p "$1" && cd "$1"; }
@@ -135,9 +123,8 @@ zstyle ':completion:*' menu select
 zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'
 
 # Keybindings
-bindkey '^[[A' history-substring-search-up
-bindkey '^[[B' history-substring-search-down
-bindkey '^R' atuin-search
+bindkey '^[[A' up-line-or-history
+bindkey '^[[B' down-line-or-history
 
 # Load local config if exists
-[ -f ~/.zshrc.local ] && source ~/.zshrc.local
+if [[ -f ~/.zshrc.local ]]; then source ~/.zshrc.local; fi

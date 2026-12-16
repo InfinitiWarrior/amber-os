@@ -4,13 +4,12 @@
 # Starship prompt
 starship init fish | source
 
-# source
 
 # Zoxide
 zoxide init fish | source
 
 # Atuin
-atuin init fish | source
+type -q atuin; and atuin init fish | source
 
 # Direnv
 direnv hook fish | source
@@ -22,15 +21,10 @@ alias lt='eza --tree --icons --group-directories-first'
 alias cat='bat --style=auto'
 alias grep='rg'
 alias find='fd'
-alias ps='procs'
 alias top='btop'
-alias df='duf'
-alias du='dust'
-alias ping='gping'
 alias ssh='kitten ssh'
 alias vim='nvim'
 alias vi='nvim'
-alias code='code --ozone-platform=wayland'
 alias cls='clear'
 alias ..='cd ..'
 alias ...='cd ../..'
@@ -52,13 +46,6 @@ alias dc='docker-compose'
 alias dps='docker ps'
 alias di='docker images'
 alias dex='docker exec -it'
-
-# Kubernetes aliases
-alias k='kubectl'
-alias kg='kubectl get'
-alias kd='kubectl describe'
-alias kl='kubectl logs'
-alias kex='kubectl exec -it'
 
 # Functions
 function mkcd

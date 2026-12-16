@@ -1,15 +1,24 @@
 pkgname=amber-live
 pkgver=1
-pkgrel=1
-pkgdesc="AmberOS live console account and tty1 login"
-arch=('any')
-depends=('bash' 'shadow' 'systemd' 'util-linux')
-source=('amber-live-user.service' 'amber-setup-live-user.sh' 'autologin.conf')
+pkgrel=2
+pkgdesc="AmberOS live account, console login and desktop renderer selection"
+arch=('x86_64')
+depends=('bash' 'shadow' 'systemd' 'util-linux' 'libglvnd')
+source=('amber-live-user.service' 'amber-setup-live-user.sh' 'autologin.conf'
+        'amber-desktop' 'amber-egl-check.c')
 sha256sums=('fbaa44fc4a4362792b543efa4a0d8fded8fa1f98fc5fb8521f7fda6dc9870999'
             '0add84c015943e90f0660cefa352f9db047ac9752fa6175d7af800e64aee2966'
-            'e74a491ef795f0d9061a14105a3c6ce0494959d548c728383cbf669ed874fa92')
+            'e74a491ef795f0d9061a14105a3c6ce0494959d548c728383cbf669ed874fa92'
+            '55b8cd2bd86727b09065e823cdb237b6004020e49b9cfd54a942a4fa50df1c81'
+            'd389948dc58ac5a53d944e299c7cddf70ef1755095118bbe185a3f491b682386')
+
+build() {
+    cc $CPPFLAGS $CFLAGS -Wall -Wextra amber-egl-check.c $LDFLAGS -lEGL -lGLESv2 -o amber-egl-check
+}
 
 package() {
+    install -Dm755 amber-desktop "$pkgdir/usr/lib/amber/amber-desktop"
+    install -Dm755 amber-egl-check "$pkgdir/usr/lib/amber/amber-egl-check"
     install -Dm755 amber-setup-live-user.sh "$pkgdir/usr/lib/amber/amber-setup-live-user.sh"
     install -Dm644 amber-live-user.service "$pkgdir/usr/lib/systemd/system/amber-live-user.service"
     install -Dm644 autologin.conf "$pkgdir/usr/lib/systemd/system/getty@tty1.service.d/autologin.conf"

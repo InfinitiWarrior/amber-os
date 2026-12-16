@@ -31,7 +31,7 @@
 * {
     border: none;
     border-radius: 0;
-    font-family: "JetBrainsMono Nerd Font", "FiraCode Nerd Font", monospace;
+    font-family: "JetBrainsMono Nerd Font", "Noto Sans", monospace;
     font-size: 13px;
     min-height: 0;
 }
@@ -84,13 +84,13 @@ window#waybar {
 #window {
     margin-left: 8px;
     margin-right: 8px;
-    padding: 0 12px;
+    padding: 0 8px;
     color: @subtext1;
 }
 
 #clock {
     margin: 0 16px;
-    padding: 0 12px;
+    padding: 0 8px;
     color: @mauve;
     font-weight: 600;
 }
@@ -108,15 +108,11 @@ window#waybar {
 
 #pulseaudio,
 #network,
-#bluetooth,
-#battery,
 #cpu,
 #memory,
-#disk,
-#temperature,
 #custom-power {
     margin: 0 4px;
-    padding: 0 12px;
+    padding: 0 8px;
     color: @text;
     background: @surface0;
     border-radius: 8px;
@@ -125,34 +121,17 @@ window#waybar {
 
 #pulseaudio:hover,
 #network:hover,
-#bluetooth:hover,
-#battery:hover,
 #cpu:hover,
 #memory:hover,
-#disk:hover,
-#temperature:hover,
 #custom-power:hover {
     background: @surface1;
 }
 
 #pulseaudio { color: @peach; }
 #network { color: @sky; }
-#bluetooth { color: @blue; }
-#battery { color: @green; }
 #cpu { color: @yellow; }
 #memory { color: @teal; }
-#disk { color: @lavender; }
-#temperature { color: @red; }
 #custom-power { color: @maroon; }
-
-#battery.warning { color: @yellow; }
-#battery.critical { color: @red; animation: blink 1s infinite; }
-
-@keyframes blink {
-    0% { color: @red; }
-    50% { color: @base; }
-    100% { color: @red; }
-}
 
 tooltip {
     background: @mantle;
@@ -164,3 +143,5 @@ tooltip {
 tooltip label {
     color: @text;
 }
+
+#custom-amber { margin-left: 12px; color: @peach; font-weight: bold; }

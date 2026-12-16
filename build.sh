@@ -7,7 +7,7 @@ die() { echo "AmberOS: $*" >&2; exit 1; }
 
 [[ $(uname -m) == x86_64 && -e /etc/arch-release ]] || die "Use an x86_64 Arch Linux host."
 (( EUID != 0 )) || die "Run ./build.sh as a regular user without sudo."
-prereqs=(archiso base-devel dosfstools mtools shadow)
+prereqs=(archiso base-devel dosfstools mtools shadow libglvnd)
 if ! pacman -T "${prereqs[@]}" >&2; then
     die "Missing prerequisites listed above. Run sudo pacman -Syu --needed ${prereqs[*]}"
 fi

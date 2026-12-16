@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# The live console and desktop share an account. Avoid multi-session auth prompts.
+choice=$(printf '%s\n' 'Log out' 'Reboot' 'Power off' |
+    wofi --dmenu --prompt 'AmberOS' --width 320 --lines 3 --cache-file /dev/null) || exit 0
+case "$choice" in
+    'Log out') hyprctl dispatch 'hl.dsp.exit()' ;;
+    'Reboot') sudo -n systemctl reboot ;;
+    'Power off') sudo -n systemctl poweroff ;;
+esac
