@@ -40,7 +40,7 @@ pkgbase = calamares
 	provides = calamares
 	conflicts = calamares
 	conflicts = calamares-git
-	source = calamares-3.3.14.tar.gz::https://github.com/calamares/calamares/archive/refs/tags/v3.3.14.tar.gz
-	sha256sums = SKIP
+	source = calamares-3.3.14.tar.gz::https://github.com/calamares/calamares/releases/download/v3.3.14/calamares-3.3.14.tar.gz
+	sha256sums = 5547f80db067dea923ae693ba6bb88eb2b2eeac1da3ebec42fce453e31c290c0
 
 pkgname = calamares
