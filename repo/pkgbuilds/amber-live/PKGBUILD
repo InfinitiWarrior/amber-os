@@ -2,19 +2,30 @@
 #AmberOS: Amber-live build package
 pkgname=amber-live
 pkgver=1
-pkgrel=2
-pkgdesc="AmberOS live account, console login and desktop renderer selection"
+pkgrel=3
+pkgdesc="AmberOS live session and offline target preparation"
 arch=('x86_64')
 url="https://github.com/InfinitiWarrior/amber-os"
 license=('MIT')
-depends=('bash' 'shadow' 'systemd' 'util-linux' 'libglvnd')
+depends=('bash' 'shadow' 'systemd' 'util-linux' 'libglvnd' 'sudo' 'pacman' 'archlinux-keyring' 'bubblewrap' 'python')
 source=('amber-live-user.service' 'amber-setup-live-user.sh' 'autologin.conf'
-        'amber-desktop' 'amber-egl-check.c')
+        'amber-desktop' 'amber-egl-check.c' 'amber-desktop.service' 'pacman-init.service'
+        'etc-pacman.d-gnupg.mount' '98-amber-archiso.rules' '99-wheel' 'motd'
+        'amber-prepare-target' 'prepare.py' 'profile.sha256')
 sha256sums=('fbaa44fc4a4362792b543efa4a0d8fded8fa1f98fc5fb8521f7fda6dc9870999'
             '0add84c015943e90f0660cefa352f9db047ac9752fa6175d7af800e64aee2966'
             'e74a491ef795f0d9061a14105a3c6ce0494959d548c728383cbf669ed874fa92'
             '55b8cd2bd86727b09065e823cdb237b6004020e49b9cfd54a942a4fa50df1c81'
-            'd389948dc58ac5a53d944e299c7cddf70ef1755095118bbe185a3f491b682386')
+            'd389948dc58ac5a53d944e299c7cddf70ef1755095118bbe185a3f491b682386'
+            '7cb48a734bcc4eb83f7c5da2378e226b65a3600ad5cd09948a7e82eef8cd4c50'
+            'a5407465b6b533bf7608bede2fa0035223b9aa659afca4223d40bca952cd6fd4'
+            'c9df1f5568fb2a6cfb3e84966b2bb2d1994eb7c481ef535289bb94bde8223f2c'
+            '548ab1b2fd22d13dac83c2ba60516584ad12bc86b1c69ec9b67380c8b1e1a324'
+            'b30556679218bb27868357baa8d631f69a4207eb3cfdac1badddda7008db16fe'
+            'f0f7376f7b84028f552585274dd6deaf442905ddd7408c3a79d9a4e37252670d'
+            '13eb8248cafa81f760675891dc54979d4e286b88dde3e8a7e88cbbf79417e0a5'
+            '2b010c8aba507db8b0d3fe766173b90c15063578591e0fdadc7622482aa1d272'
+            '713d170c9122a26aa627d7a3c38616c55b9187b38a7642e2cf03f76727dd50df')
 
 build() {
     cc $CPPFLAGS $CFLAGS -Wall -Wextra amber-egl-check.c $LDFLAGS -lEGL -lGLESv2 -o amber-egl-check
@@ -26,4 +37,18 @@ package() {
     install -Dm755 amber-setup-live-user.sh "$pkgdir/usr/lib/amber/amber-setup-live-user.sh"
     install -Dm644 amber-live-user.service "$pkgdir/usr/lib/systemd/system/amber-live-user.service"
     install -Dm644 autologin.conf "$pkgdir/usr/lib/systemd/system/getty@tty1.service.d/autologin.conf"
+    local units="$pkgdir/usr/lib/systemd/system"
+    install -m644 amber-desktop.service pacman-init.service etc-pacman.d-gnupg.mount "$units/"
+    install -d "$units"/{graphical,multi-user}.target.wants
+    ln -s ../amber-desktop.service "$units/graphical.target.wants/"
+    ln -s ../amber-live-user.service "$units/multi-user.target.wants/"
+    ln -s ../pacman-init.service "$units/multi-user.target.wants/"
+    install -Dm644 98-amber-archiso.rules "$pkgdir/usr/lib/udev/rules.d/98-amber-archiso.rules"
+    install -Dm644 motd "$pkgdir/etc/motd"
+    install -dm750 "$pkgdir/etc/sudoers.d"
+    install -m440 99-wheel "$pkgdir/etc/sudoers.d/"
+    install -m755 amber-prepare-target "$pkgdir/usr/lib/amber/"
+    install -m644 prepare.py profile.sha256 "$pkgdir/usr/lib/amber/"
+    install -d "$pkgdir/usr/bin"
+    ln -s ../lib/amber/amber-prepare-target "$pkgdir/usr/bin/"
 }

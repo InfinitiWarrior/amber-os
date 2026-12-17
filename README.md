@@ -58,6 +58,12 @@ Right-click an image in Thunar and pick **Set as Wallpaper**, or run
 Swaybg works on the virtual display where Hyprpaper could not allocate a
 graphics buffer.
 
+## Offline installation preparation
+
+The [installation target guide](docs/installation-target.md) covers the
+removable live package, explicit offline conversion, disposable regression
+test and future installer handoff. Normal live boot never runs the converter.
+
 ## Recovery
 
 Use Ctrl+Alt+F1 for the console and Ctrl+Alt+F7 to return to a running
