@@ -126,6 +126,7 @@ wofi
 swaync
 swayosd
 libnotify
+sound-theme-freedesktop
 brightnessctl
 playerctl
 rofi

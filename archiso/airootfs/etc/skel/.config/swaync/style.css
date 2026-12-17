@@ -1,6 +1,6 @@
 /* AmberOS notifications: upstream swaync 0.12 style, recolored. Overrides at the end. */
 :root {
-  --cc-bg: rgba(23, 23, 32, 0.86);
+  --cc-bg: rgba(23, 23, 32, 0.95);
   --noti-border-color: rgba(255, 154, 23, 0.22);
   --noti-bg: 23, 23, 32;
   --noti-bg-alpha: 0.92;
@@ -12,7 +12,7 @@
   --text-color: rgb(230, 229, 246);
   --text-color-disabled: rgb(170, 169, 183);
   --bg-selected: rgb(255, 154, 23);
-  --notification-icon-size: 64px;
+  --notification-icon-size: 48px;
   --notification-app-icon-size: calc(var(--notification-icon-size) / 3);
   --notification-group-icon-size: 32px;
   --border: 1px solid var(--noti-border-color);
@@ -29,7 +29,7 @@
 
 /* Fallback for older CSS themes */
 /* Fallback for older CSS themes */
-@define-color cc-bg rgba(23, 23, 32, 0.86);
+@define-color cc-bg rgba(23, 23, 32, 0.95);
 @define-color noti-border-color rgba(255, 154, 23, 0.22);
 @define-color noti-bg rgba(23, 23, 32, 0.92);
 @define-color noti-bg-opaque rgb(23, 23, 32);
@@ -607,8 +607,8 @@ notificationwindow, blankwindow {
 .widget-title > button:hover { background: rgb(222, 94, 12); color: rgb(8, 7, 5); }
 .widget-dnd switch:checked { background: rgb(255, 154, 23); }
 .widget-buttons-grid flowboxchild > button {
-    font-family: "JetBrainsMono Nerd Font"; font-size: 18px;
-    min-height: 44px; border-radius: 12px; border: none;
+    font-family: "Inter", "JetBrainsMono Nerd Font"; font-size: 13px;
+    min-height: 40px; border-radius: 12px; border: none;
     background: rgb(39, 39, 50); color: rgb(255, 187, 106);
 }
 .widget-buttons-grid flowboxchild > button:hover { background: rgb(255, 154, 23); color: rgb(8, 7, 5); }
@@ -617,3 +617,22 @@ notificationwindow, blankwindow {
 scale trough highlight { background: linear-gradient(90deg, rgb(255, 172, 55), rgb(222, 94, 12)); }
 scale slider { background: rgb(255, 251, 243); }
 progressbar progress { background: rgb(255, 154, 23); }
+
+/* Urgency shows as a colored edge: quiet, normal, needs attention. */
+.notification-row .notification-background .notification { box-shadow: inset 3px 0 0 rgb(255, 154, 23), var(--notification-shadow); }
+.notification-row .notification-background .notification.low { box-shadow: inset 3px 0 0 rgb(90, 89, 104), var(--notification-shadow); }
+.notification-row .notification-background .notification.critical { background: rgb(44, 22, 18); box-shadow: inset 3px 0 0 rgb(255, 92, 40), 0 4px 22px rgba(222, 94, 12, 0.45); }
+.control-center .control-center-list .notification { background: rgb(30, 30, 41); }
+
+/* Buttons such as Reply, Mark as read or View log */
+.notification-row .notification-background .notification .notification-action > button { color: rgb(255, 187, 106); font-weight: 600; border-radius: 10px; }
+.notification-row .notification-background .notification .notification-action > button:hover { background: rgb(255, 154, 23); color: rgb(8, 7, 5); }
+.notification-row .notification-background .notification .notification-default-action .notification-content .inline-reply .inline-reply-entry { background: rgb(22, 22, 32); color: rgb(230, 229, 246); border: 1px solid rgba(255, 154, 23, 0.3); border-radius: 10px; caret-color: rgb(255, 154, 23); }
+.notification-row .notification-background .notification .notification-default-action .notification-content .inline-reply .inline-reply-button { background: rgb(255, 154, 23); color: rgb(8, 7, 5); border-radius: 10px; font-weight: 600; }
+.notification-row .notification-background .notification .notification-default-action .notification-content .body-image { border-radius: 10px; }
+
+.notification-group .notification-group-headers .notification-group-header { color: rgb(255, 187, 106); font-size: 14px; font-weight: 600; }
+.control-center .control-center-list-placeholder { color: rgb(170, 169, 183); }
+.widget-inhibitors > label { color: rgb(255, 187, 106); font-size: 14px; }
+.widget-inhibitors > button { border-radius: 10px; background: rgb(39, 39, 50); color: rgb(230, 229, 246); border: none; }
+.control-center .notification-row:focus, .control-center .notification-group:focus { background: rgba(255, 154, 23, 0.08); border-radius: 16px; }

@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+# Desktop alerts for things nothing else reports: battery, full disks,
+# failed services and a restart needed after a kernel update.
+# Started once per session by Hyprland. `amber-alerts --once` runs one check.
+power=${AMBER_POWER_DIR:-/sys/class/power_supply}
+shopt -s nullglob
+[[ ${1:-} == --once ]] || { exec 9>"$XDG_RUNTIME_DIR/amber-alerts.lock"; flock -n 9 || exit 0; }
+
+# alert <tag> <urgency> <icon> <title> <text>: a newer alert replaces the last with its tag.
+alert() {
+    notify-send -a System -u "$2" -i "$3" -h "string:x-canonical-private-synchronous:amber-$1" "$4" "$5"
+}
+
+last_status='' last_level=100
+check_battery() {
+    local bat status level
+    for bat in "$power"/BAT*; do
+        [[ -r $bat/capacity && -r $bat/status ]] || continue
+        level=$(<"$bat/capacity") status=$(<"$bat/status")
+        if [[ $status == Discharging ]]; then
+            [[ $last_status == Charging || $last_status == Full ]] && last_level=100
+            # Alert once when the level crosses each threshold.
+            if (( level <= 5 && last_level > 5 )); then
+                alert battery critical battery-empty 'Battery almost empty' "$level% left. Plug in now or save your work."
+            elif (( level <= 10 && last_level > 10 )); then
+                alert battery critical battery-caution 'Battery very low' "$level% left. Plug in soon."
+            elif (( level <= 20 && last_level > 20 )); then
+                alert battery normal battery-low 'Battery low' "$level% left."
+            fi
+            last_level=$level
+        elif [[ $last_status == Discharging && $status == Charging ]]; then
+            alert battery low battery-good-charging 'Charging' "$level%"
+        elif [[ $last_status == Charging && $status == Full ]]; then
+            alert battery low battery-full-charged 'Battery full' 'You can unplug the charger.'
+        fi
+        last_status=$status
+        return  # ponytail: first battery only, sum them if dual-battery laptops matter
+    done
+}
+
+declare -A disk_level
+check_disks() {
+    local used avail mount level
+    while read -r used avail mount; do
+        used=${used%\%} level=0
+        (( used >= 90 )) && level=1
+        (( used >= 97 )) && level=2
+        if (( level > ${disk_level[$mount]:-0} )); then
+            alert "disk-$mount" "$( ((level == 2)) && echo critical || echo normal)" drive-harddisk \
+                'Disk almost full' "$mount is $used% full, $avail free."
+        fi
+        disk_level[$mount]=$level
+    done < <(df -h --output=pcent,avail,target -x tmpfs -x devtmpfs -x overlay -x squashfs -x iso9660 -x efivarfs 2>/dev/null | tail -n +2)
+}
+
+declare -A failed_seen
+check_services() {
+    local scope unit
+    for scope in --system --user; do
+        while read -r unit _; do
+            # systemd-loop@ fails harmlessly while probing the live CD image.
+            [[ -z $unit || $unit == systemd-loop@* || -n ${failed_seen[$scope$unit]:-} ]] && continue
+            failed_seen[$scope$unit]=1
+            (
+                exec 9>&-
+                [[ $(notify-send -a System -i dialog-warning -A logs='View log' 'Service failed' "$unit") == logs ]] &&
+                    exec kitty --hold journalctl "$scope" -b -e --no-pager -n 100 -u "$unit"
+            ) &
+        done < <(systemctl "$scope" list-units --failed --plain --no-legend 2>/dev/null)
+    done
+}
+
+kernel_told=
+check_kernel() {
+    [[ -n $kernel_told || -d /usr/lib/modules/$(uname -r) ]] && return
+    kernel_told=1
+    alert kernel normal system-reboot 'Restart needed' 'The kernel was updated. Restart to finish, or new USB devices may not work.'
+}
+
+# Sourced by the test: only define the functions.
+[[ ${BASH_SOURCE[0]} == "$0" ]] || return 0
+
+tick=0
+while :; do
+    check_battery
+    if (( tick % 10 == 0 )); then check_disks; check_services; check_kernel; fi
+    [[ ${1:-} == --once ]] && { wait; exit 0; }
+    tick=$((tick + 1))
+    sleep 30 9>&-
+done

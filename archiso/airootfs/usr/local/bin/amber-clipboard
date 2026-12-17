@@ -8,5 +8,5 @@ case "${1:-pick}" in
         sel=$(cliphist list | wofi --dmenu --prompt 'Delete entry' --cache-file /dev/null) || exit 0
         cliphist delete <<<"$sel" ;;
     wipe)
-        cliphist wipe && notify-send -a AmberOS -i edit-clear 'Clipboard' 'History cleared' ;;
+        cliphist wipe && notify-send -u low -a AmberOS -i edit-clear 'Clipboard' 'History cleared' ;;
 esac

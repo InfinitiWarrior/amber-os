@@ -11,21 +11,48 @@
     "control-center-margin-right": 12,
     "control-center-width": 420,
     "notification-window-width": 400,
-    "notification-icon-size": 48,
-    "notification-body-image-height": 120,
-    "notification-body-image-width": 200,
+    "notification-body-image-height": 160,
+    "notification-body-image-width": 320,
     "timeout": 6,
     "timeout-low": 3,
     "timeout-critical": 0,
+    "notification-grouping": true,
+    "notification-inline-replies": true,
+    "notification-2fa-action": true,
+    "relative-timestamps": true,
+    "text-empty": "You're all caught up",
     "fit-to-screen": true,
     "keyboard-shortcuts": true,
     "image-visibility": "when-available",
     "transition-time": 200,
     "hide-on-clear": true,
     "hide-on-action": true,
+    "notification-visibility": {
+        "network-chatter": {
+            "state": "transient",
+            "app-name": "^NetworkManager",
+            "urgency": "Low"
+        },
+        "now-playing": {
+            "state": "transient",
+            "desktop-entry": "^(spotify|com.spotify.Client)$"
+        },
+        "quick-feedback": {
+            "state": "transient",
+            "app-name": "^AmberOS$",
+            "urgency": "Low"
+        }
+    },
+    "scripts": {
+        "critical-sound": {
+            "exec": "pw-play /usr/share/sounds/freedesktop/stereo/dialog-warning.oga",
+            "urgency": "Critical"
+        }
+    },
     "widgets": [
         "title",
         "dnd",
+        "inhibitors",
         "buttons-grid",
         "mpris",
         "volume",
@@ -46,49 +73,59 @@
             "autohide": true
         },
         "volume": {
-            "label": "󰕾",
-            "show-per-app": false
+            "label": "\udb81\udd7e",
+            "show-per-app": true,
+            "show-per-app-label": true,
+            "empty-list-label": "Nothing is playing",
+            "expand-button-label": "\udb80\udd40",
+            "collapse-button-label": "\udb80\udd43"
         },
         "backlight": {
-            "label": "󰃠"
+            "label": "\udb80\udce0"
         },
         "buttons-grid": {
+            "buttons-per-row": 2,
             "actions": [
                 {
-                    "label": "󰅌",
+                    "label": "\udb80\udd4c   Clipboard",
                     "command": "swaync-client -cp; amber-clipboard"
                 },
                 {
-                    "label": "󰄀",
+                    "label": "\udb80\udd00   Screenshot",
                     "command": "swaync-client -cp; sleep 0.3; amber-screenshot save"
                 },
                 {
-                    "label": "",
-                    "command": "swaync-client -cp; sleep 0.3; c=$(hyprpicker -a -f hex) && notify-send -a AmberOS -i color-select 'Color copied' \"$c\""
+                    "label": "\uf1fb   Color picker",
+                    "command": "swaync-client -cp; sleep 0.3; c=$(hyprpicker -a -f hex) && notify-send -u low -a AmberOS -i color-select 'Color copied' \"$c\""
                 },
                 {
-                    "label": "󰖔",
+                    "label": "\udb81\udd94   Night light",
                     "command": "amber-nightlight",
                     "type": "toggle",
                     "update-command": "pgrep -x hyprsunset >/dev/null && echo true || echo false"
                 },
                 {
-                    "label": "󰤨",
+                    "label": "\udb82\udd28   Network",
                     "command": "swaync-client -cp; nm-connection-editor"
                 },
                 {
-                    "label": "󰕾",
+                    "label": "\udb81\udd7e   Sound",
                     "command": "swaync-client -cp; pavucontrol"
                 },
                 {
-                    "label": "",
+                    "label": "\uf023   Lock",
                     "command": "swaync-client -cp; amber-lock"
                 },
                 {
-                    "label": "⏻",
+                    "label": "\u23fb   Session",
                     "command": "swaync-client -cp; amber-power"
                 }
             ]
+        },
+        "inhibitors": {
+            "text": "Paused while sharing your screen",
+            "clear-all-button": true,
+            "button-text": "Show anyway"
         }
     }
 }
