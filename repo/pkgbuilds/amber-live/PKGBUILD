@@ -1,8 +1,12 @@
+# Maintainer: synvex <112547997+synv3x@users.noreply.github.com>
+#AmberOS: Amber-live build package
 pkgname=amber-live
 pkgver=1
 pkgrel=2
 pkgdesc="AmberOS live account, console login and desktop renderer selection"
 arch=('x86_64')
+url="https://github.com/InfinitiWarrior/amber-os"
+license=('MIT')
 depends=('bash' 'shadow' 'systemd' 'util-linux' 'libglvnd')
 source=('amber-live-user.service' 'amber-setup-live-user.sh' 'autologin.conf'
         'amber-desktop' 'amber-egl-check.c')
