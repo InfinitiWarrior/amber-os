@@ -5,7 +5,7 @@ hyprctl binds -j | jq -r '
                 (if (.modmask/4|floor)%2 == 1 then "Ctrl" else empty end),
                 (if (.modmask/8|floor)%2 == 1 then "Alt" else empty end),
                 (if .modmask%2 == 1 then "Shift" else empty end) ];
-    .[] | select(.has_description) | "\((mods + [.key]) | join(" + "))\t\(.description)"' |
+    .[] | select(.has_description) | "\((mods + [if .keycode == 49 or .key == "code:49" then "key left of 1" else .key end]) | join(" + "))\t\(.description)"' |
     sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g' |
     awk -F'\t' '{ printf "<span font_family=\"JetBrainsMono Nerd Font\" foreground=\"#FFBB6A\">%-26s</span>  %s\n", $1, $2 }' |
     wofi --dmenu --allow-markup --prompt 'Keybinds' --cache-file /dev/null --width 720 --height 560 >/dev/null

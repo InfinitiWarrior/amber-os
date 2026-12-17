@@ -2,10 +2,9 @@
 {
     "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
     "logo": {
-        "type": "file",
+        "type": "file-raw",
         "source": "/usr/share/amber/logo.txt",
-        "color": { "1": "38;2;255;154;23", "2": "38;2;255;179;40", "3": "38;2;188;73;0" },
-        "padding": { "top": 1, "left": 2, "right": 3 }
+        "padding": { "top": 2, "left": 2, "right": 3 }
     },
     "display": {
         "separator": "  ",

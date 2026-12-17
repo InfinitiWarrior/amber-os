@@ -1,14 +1,12 @@
-/* AmberOS Waybar */
+/* AmberOS Waybar: one floating bar with flat icons */
 
-@define-color bar rgba(23, 23, 32, 0.82);
+@define-color bar rgba(23, 23, 32, 0.88);
 @define-color surface #272732;
-@define-color surface_hover #34343F;
 @define-color text #E6E5F6;
 @define-color muted #AAA9B7;
 @define-color black #080705;
 @define-color amber #FF9A17;
 @define-color gold #FFAC37;
-@define-color sungold #FFB328;
 @define-color accent #FFBB6A;
 @define-color ridge #DE5E0C;
 @define-color rust #B43E0B;
@@ -16,21 +14,23 @@
 * {
     border: none;
     border-radius: 0;
-    font-family: "JetBrainsMono Nerd Font", "Inter", sans-serif;
-    font-size: 13px;
+    /* The Propo variant draws icons at full size. */
+    font-family: "Inter", "JetBrainsMono Nerd Font Propo", sans-serif;
+    font-size: 14px;
     min-height: 0;
 }
 
 window#waybar {
     background: @bar;
     color: @text;
+    border: 1px solid alpha(@amber, 0.2);
     border-radius: 14px;
-    border: 1px solid alpha(@amber, 0.18);
 }
-
+.modules-left { padding-left: 8px; }
+.modules-right { padding-right: 8px; }
 
 tooltip {
-    background: rgba(23, 23, 32, 0.95);
+    background: rgba(23, 23, 32, 0.97);
     border: 1px solid alpha(@amber, 0.35);
     border-radius: 10px;
 }
@@ -38,106 +38,62 @@ tooltip label { color: @text; padding: 4px 6px; }
 
 /* Left */
 #custom-amber {
-    margin: 5px 4px 5px 6px;
-    padding: 0 12px 0 10px;
+    min-width: 30px;
+    margin: 5px 6px 5px 0;
     border-radius: 10px;
-    font-size: 17px;
-    color: @black;
-    background: linear-gradient(135deg, @gold, @amber 55%, @ridge);
+    background: url("/usr/share/amber/logo.svg") center / 22px 22px no-repeat;
 }
-#custom-amber:hover { background: linear-gradient(135deg, @accent, @gold 55%, @amber); }
+#custom-amber:hover { background-color: @surface; }
 
-#workspaces { margin: 0 4px; }
 #workspaces button {
-    padding: 0 7px;
-    margin: 6px 1px;
-    color: @muted;
+    min-width: 18px;
+    padding: 0 5px;
+    margin: 5px 1px;
+    color: @text;
+    font-weight: 600;
     background: transparent;
-    border-radius: 9px;
+    border-radius: 10px;
     transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
-#workspaces button.empty { color: alpha(@muted, 0.45); }
-#workspaces button:hover { background: @surface; color: @accent; box-shadow: none; }
-#workspaces button.active {
-    color: @black;
-    background: linear-gradient(90deg, @gold, @amber);
-    padding: 0 14px;
-}
+#workspaces button.empty { color: alpha(@muted, 0.5); }
+#workspaces button:hover { background: @surface; color: @accent; box-shadow: none; text-shadow: none; }
+#workspaces button.active { color: @black; background: @amber; padding: 0 12px; }
 #workspaces button.urgent { color: @black; background: @ridge; }
 
-#window { margin: 0 8px; color: @muted; }
-window#waybar.empty #window { color: alpha(@muted, 0.6); }
+#window { margin: 0 10px 0 8px; color: @muted; }
 
 /* Center */
-#clock {
-    padding: 0 14px;
+#clock { padding: 0 14px; margin: 5px 0; border-radius: 10px; color: @text; font-weight: 600; }
+#mpris { padding: 0 12px; margin: 5px 0; border-radius: 10px; color: @accent; background: @surface; }
+#mpris.paused { color: @muted; }
+
+/* Right: flat icons; amber means something is on or needs attention */
+#tray, #cpu, #memory, #temperature, #disk, #pulseaudio, #network, #battery,
+#language, #custom-clipboard, #idle_inhibitor, #custom-notification, #custom-power {
+    padding: 0 10px;
     margin: 5px 0;
     border-radius: 10px;
-    color: @accent;
-    font-weight: bold;
-}
-#clock:hover { background: @surface; }
-
-#mpris {
-    padding: 0 12px;
-    margin: 5px 0 5px 6px;
-    border-radius: 10px;
-    color: @muted;
-    background: alpha(@amber, 0.08);
-    border: 1px solid alpha(@amber, 0.15);
-}
-#mpris.playing { color: @gold; }
-#mpris.paused { color: alpha(@muted, 0.7); }
-
-/* Right */
-#tray, #custom-clipboard, #idle_inhibitor, #cpu, #memory, #temperature, #disk,
-#pulseaudio, #network, #battery, #custom-notification, #custom-power {
-    padding: 0 10px;
-    margin: 5px 2px;
-    border-radius: 10px;
-    background: @surface;
     color: @text;
-    transition: all 0.2s ease;
+    transition: background 0.2s ease;
 }
-#custom-clipboard:hover, #idle_inhibitor:hover, #cpu:hover, #memory:hover,
-#pulseaudio:hover, #network:hover, #battery:hover,
-#custom-notification:hover { background: @surface_hover; }
+#clock:hover, #cpu:hover, #memory:hover, #temperature:hover, #disk:hover,
+#pulseaudio:hover, #network:hover, #battery:hover, #language:hover,
+#custom-clipboard:hover, #idle_inhibitor:hover, #custom-notification:hover { background: @surface; color: @accent; }
 
-#tray { background: transparent; }
 #tray > .needs-attention { -gtk-icon-effect: highlight; }
 #tray menu { background: rgba(23, 23, 32, 0.97); color: @text; border: 1px solid alpha(@amber, 0.3); border-radius: 8px; }
 #tray menu menuitem:hover { background: @surface; color: @accent; }
 
-#custom-clipboard { color: @accent; }
-#idle_inhibitor { color: @muted; }
-#idle_inhibitor.activated { color: @black; background: @sungold; }
-#cpu { color: @sungold; }
-#memory { color: @gold; }
-#temperature { color: @amber; }
-#temperature.critical { color: @black; background: @ridge; }
-#disk { color: @accent; }
-#pulseaudio { color: @accent; }
 #pulseaudio.muted { color: @muted; }
-#network { color: @gold; }
+#idle_inhibitor.activated, #custom-notification.notification,
+#battery.charging, #battery.plugged, #custom-power { color: @amber; }
+#custom-notification.dnd-none, #custom-notification.dnd-notification { color: @muted; }
 #network.disconnected { color: @ridge; }
-#battery { color: @amber; }
-#battery.charging, #battery.plugged { color: @sungold; }
-#battery.warning:not(.charging) { color: @black; background: @amber; }
+#temperature.critical, #battery.warning:not(.charging) { color: @black; background: @amber; }
 #battery.critical:not(.charging) {
     color: @black;
     background: @ridge;
     animation: blink 1s steps(12) infinite alternate;
 }
 @keyframes blink { to { background: @rust; color: @text; } }
-
-#custom-notification { color: @accent; }
-#custom-notification.notification, #custom-notification.dnd-notification { color: @amber; }
-#custom-notification.dnd-none, #custom-notification.dnd-notification { color: @muted; }
-
-#custom-power {
-    margin-right: 6px;
-    color: @black;
-    background: @ridge;
-    font-size: 14px;
-}
-#custom-power:hover { background: @amber; }
+#custom-power:hover { background: @ridge; color: @black; }

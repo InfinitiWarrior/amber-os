@@ -6,27 +6,29 @@ on a trusted machine or in a VM. Calamares is excluded from the image.
 
 ## Live desktop
 
-Press **Super+/** (or right-click the ▲ in the bar) for a searchable list of
+Press **Super+F1** (or right-click the logo in the bar) for a searchable list of
 every keybind. The main ones:
 
 | Action | Shortcut or control |
 |---|---|
 | Kitty with Bash or Fish | Super+Enter or Super+Shift+Enter |
 | Drop-down terminal | Super+D |
-| Application launcher | Super+Space, Super+R or the ▲ in the bar |
+| Application launcher | Super+Space, Super+R or the logo in the bar |
 | Alternate launcher or window switcher (Rofi) | Super+Alt+Space or Super+Tab |
 | Files or browser | Super+E or Super+B |
 | Clipboard history, delete entry, clear | Super+V, Super+Shift+V, Super+Ctrl+V |
 | Notification center or do not disturb | Super+N or Super+Shift+N, or the bell |
+| Open the latest notification, or dismiss popups | Super+O or Super+Alt+N |
 | Screenshot region or screen to clipboard | Print or Shift+Print |
 | Screenshot region to file or annotate | Super+Print or Super+Shift+Print |
 | Color picker (copies hex) | Super+Shift+C |
+| Keyboard layout | Click the keyboard in the bar, or run `amber-keyboard no` |
 | Night light | Super+Ctrl+N |
 | Hide or show the bar | Super+W |
 | Focus | Super with arrow keys or H/J/K/L |
 | Move or resize | Super+Shift or Super+Ctrl with arrow keys |
 | Workspace or move to workspace | Super+1…0 or Super+Shift+1…0, Super+scroll |
-| Previous workspace | Super+\` |
+| Previous workspace | Super with the key left of 1 |
 | Scratchpad or send to it | Super+S or Super+Shift+S |
 | Fullscreen, float, pin or center | Super+F, Super+Shift+Space, Super+Shift+P or Super+C |
 | Close window | Super+Q |
@@ -49,6 +51,13 @@ off inside virtual machines, and animations also turn off when
 
 Clipboard history is kept by cliphist and survives closing the source
 app (wl-clip-persist). Volume and brightness keys show an on-screen meter.
+
+SwayNC shows notifications from every app and keeps them in a panel grouped
+by app. Apps that support it get a reply box, and login codes get a copy
+button. Popups pause while the screen is shared or recorded, and wait in the
+panel. `amber-alerts` adds system alerts for low battery, nearly full disks,
+failed services and a restart needed after a kernel update.
+
 Screen locking and idle locking are disabled in the passwordless live
 session; on an installed system Hypridle dims after 4 minutes, locks
 after 5, turns the screen off after 6 and suspends after 30. Bluetooth is
@@ -157,6 +166,18 @@ Downloaded packages are reused from `work/cache/` and the host cache.
 
 This is a repeatable build process using rolling Arch repositories. Package
 versions and ISO contents can change between builds.
+
+## Test in a VM
+
+With `qemu-desktop` and `edk2-ovmf` installed, boot the newest image from `out/`:
+
+```sh
+./vm.sh
+```
+
+While the mouse is over the window, every key goes to the VM, so Super shortcuts
+act there and not on your own desktop. **Ctrl+Alt+G** switches that by hand. The VM has no
+disk and starts fresh each time. Pass an ISO path to boot another image.
 
 ## Boot check
 

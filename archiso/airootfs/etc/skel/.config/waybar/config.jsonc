@@ -1,7 +1,7 @@
 {
     "layer": "top",
     "position": "top",
-    "height": 38,
+    "height": 40,
     "spacing": 0,
     "margin-top": 8,
     "margin-left": 12,
@@ -9,33 +9,34 @@
     "reload_style_on_change": true,
     "modules-left": ["custom/amber", "hyprland/workspaces", "hyprland/window"],
     "modules-center": ["clock", "mpris"],
-    "modules-right": [
-        "tray", "custom/clipboard", "idle_inhibitor",
-        "group/hardware", "pulseaudio", "network", "battery",
-        "custom/notification", "custom/power"
-    ],
-
+    "modules-right": ["tray", "group/hardware", "pulseaudio", "network", "battery", "hyprland/language", "custom/clipboard", "idle_inhibitor", "custom/notification", "custom/power"],
     "custom/amber": {
-        "format": "󰔶",
+        "format": " ",
         "on-click": "wofi --show drun",
         "on-click-right": "amber-keybinds",
-        "tooltip-format": "Applications · Super + Space\nKeybinds · Super + / (right-click)"
+        "tooltip-format": "Apps · Super + Space\nRight-click: every shortcut · Super + F1"
     },
     "hyprland/workspaces": {
         "all-outputs": true,
-        "format": "{icon}",
-        "format-icons": { "active": "", "urgent": "", "default": "", "empty": "" },
-        "persistent-workspaces": { "*": 5 },
+        "format": "{id}",
+        "persistent-workspaces": {
+            "*": 5
+        },
         "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'",
         "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'"
     },
     "hyprland/window": {
-        "max-length": 40,
+        "max-length": 44,
         "separate-outputs": true,
-        "rewrite": { "": "Desktop" }
+        "rewrite": {
+            "": "Desktop",
+            "^~$": "Terminal",
+            "^(.*) — Mozilla Firefox$": "$1",
+            "^(.*) - Thunar$": "$1"
+        }
     },
     "clock": {
-        "format": "{:%a %d  %H:%M}",
+        "format": "{:%a %d %b   %H:%M}",
         "format-alt": "{:%A, %B %d %Y  %H:%M:%S}",
         "interval": 1,
         "tooltip-format": "<tt>{calendar}</tt>",
@@ -51,46 +52,85 @@
                 "today": "<span color='#FF9A17'><b><u>{}</u></b></span>"
             }
         },
-        "actions": { "on-scroll-up": "shift_down", "on-scroll-down": "shift_up", "on-click-right": "mode" }
+        "actions": {
+            "on-scroll-up": "shift_down",
+            "on-scroll-down": "shift_up",
+            "on-click-right": "mode"
+        }
     },
     "mpris": {
         "format": "{player_icon} {title} · {artist}",
         "format-paused": "{status_icon} <i>{title}</i>",
-        "player-icons": { "default": "󰝚", "firefox": "󰈹", "mpv": "󰐊", "spotify": "󰓇" },
-        "status-icons": { "paused": "󰏤" },
+        "player-icons": {
+            "default": "󰝚",
+            "firefox": "󰈹",
+            "mpv": "󰐊",
+            "spotify": "󰓇"
+        },
+        "status-icons": {
+            "paused": "󰏤"
+        },
         "on-scroll-up": "playerctl next",
         "on-scroll-down": "playerctl previous",
         "title-len": 28,
         "artist-len": 18,
         "tooltip-format": "{player}: {title} · {artist} · {album}\nClick play/pause · Scroll to skip"
     },
-    "tray": { "icon-size": 16, "spacing": 8 },
+    "tray": {
+        "ignore-list": ["nm-applet", "nm_applet"],
+        "icon-size": 16,
+        "spacing": 8
+    },
     "custom/clipboard": {
-        "format": "󰅌",
+        "format": "<span font='JetBrainsMono Nerd Font Propo 13' rise='-1200'>󰨸</span>",
         "on-click": "amber-clipboard",
         "on-click-right": "amber-clipboard wipe",
         "tooltip-format": "Clipboard history · Super + V\nRight-click to clear"
     },
     "idle_inhibitor": {
-        "format": "{icon}",
-        "format-icons": { "activated": "󰅶", "deactivated": "󰾪" },
+        "format": "<span font='JetBrainsMono Nerd Font Propo 13' rise='-1200'>{icon}</span>",
+        "format-icons": {
+            "activated": "󰅶",
+            "deactivated": "󰛊"
+        },
         "tooltip-format-activated": "Staying awake",
         "tooltip-format-deactivated": "Idle allowed"
     },
     "group/hardware": {
         "orientation": "horizontal",
-        "drawer": { "transition-duration": 300, "transition-left-to-right": false },
+        "drawer": {
+            "transition-duration": 300,
+            "transition-left-to-right": false
+        },
         "modules": ["cpu", "memory", "temperature", "disk"]
     },
-    "cpu": { "format": "󰻠 {usage}%", "interval": 5, "on-click": "kitty -e btop" },
-    "memory": { "format": "󰍛 {}%", "interval": 5, "tooltip-format": "{used:0.1f} / {total:0.1f} GiB" },
-    "temperature": { "format": "{icon} {temperatureC}°", "critical-threshold": 85, "format-icons": ["", "", ""] },
-    "disk": { "format": "󰋊 {percentage_used}%", "paths": ["/"], "interval": 60 },
+    "cpu": {
+        "format": "<span font='JetBrainsMono Nerd Font Propo 13' rise='-1200'></span> {usage}%",
+        "interval": 5,
+        "on-click": "kitty -e btop"
+    },
+    "memory": {
+        "format": "<span font='JetBrainsMono Nerd Font Propo 13' rise='-1200'>󰍛</span> {}%",
+        "interval": 5,
+        "tooltip-format": "{used:0.1f} / {total:0.1f} GiB"
+    },
+    "temperature": {
+        "format": "<span font='JetBrainsMono Nerd Font Propo 13' rise='-1200'>󰔏</span> {temperatureC}°",
+        "critical-threshold": 85
+    },
+    "disk": {
+        "format": "<span font='JetBrainsMono Nerd Font Propo 13' rise='-1200'>󰋊</span> {percentage_used}%",
+        "paths": ["/"],
+        "interval": 60
+    },
     "pulseaudio": {
-        "format": "{icon} {volume}%",
-        "format-muted": "󰖁",
-        "format-bluetooth": "󰂰 {volume}%",
-        "format-icons": { "headphone": "󰋋", "default": ["󰕿", "󰖀", "󰕾"] },
+        "format": "<span font='JetBrainsMono Nerd Font Propo 13' rise='-1200'>{icon}</span> {volume}%",
+        "format-muted": "<span font='JetBrainsMono Nerd Font Propo 13' rise='-1200'>󰝟</span>",
+        "format-bluetooth": "<span font='JetBrainsMono Nerd Font Propo 13' rise='-1200'>󰂰</span> {volume}%",
+        "format-icons": {
+            "headphone": "󰋋",
+            "default": ["󰕿", "󰖀", "󰕾"]
+        },
         "on-click": "pavucontrol",
         "on-click-right": "swayosd-client --output-volume mute-toggle",
         "on-scroll-up": "swayosd-client --output-volume raise",
@@ -98,43 +138,56 @@
         "tooltip-format": "{desc}"
     },
     "network": {
-        "format-wifi": "{icon}",
+        "format-wifi": "<span font='JetBrainsMono Nerd Font Propo 13' rise='-1200'>{icon}</span>",
         "format-icons": ["󰤟", "󰤢", "󰤥", "󰤨"],
-        "format-ethernet": "󰈀",
-        "format-linked": "󰈀 !",
-        "format-disconnected": "󰤭",
-        "tooltip-format": "{ifname} · {ipaddr}\n↓ {bandwidthDownBytes}  ↑ {bandwidthUpBytes}",
-        "tooltip-format-wifi": "{essid} ({signalStrength}%) · {ipaddr}\n↓ {bandwidthDownBytes}  ↑ {bandwidthUpBytes}",
-        "tooltip-format-disconnected": "Offline",
+        "format-ethernet": "<span font='JetBrainsMono Nerd Font Propo 13' rise='-1200'>󰌗</span>",
+        "format-linked": "<span font='JetBrainsMono Nerd Font Propo 13' rise='-1200'>󰌗</span> !",
+        "format-disconnected": "<span font='JetBrainsMono Nerd Font Propo 13' rise='-1200'>󰌙</span>",
+        "tooltip-format": "{ifname} · {ipaddr}\n↓ {bandwidthDownBytes}  ↑ {bandwidthUpBytes}\nClick: connect · Right-click: edit",
+        "tooltip-format-wifi": "{essid} ({signalStrength}%) · {ipaddr}\n↓ {bandwidthDownBytes}  ↑ {bandwidthUpBytes}\nClick: connect · Right-click: edit",
+        "tooltip-format-disconnected": "Offline\nClick: connect · Right-click: edit",
         "interval": 5,
-        "on-click": "nm-connection-editor"
+        "on-click": "kitty --class amber-popup -e nmtui connect",
+        "on-click-right": "nm-connection-editor"
     },
     "battery": {
-        "states": { "warning": 25, "critical": 12 },
-        "format": "{icon} {capacity}%",
-        "format-charging": "󰂄 {capacity}%",
-        "format-plugged": "󰚥 {capacity}%",
+        "states": {
+            "warning": 25,
+            "critical": 12
+        },
+        "format": "<span font='JetBrainsMono Nerd Font Propo 13' rise='-1200'>{icon}</span> {capacity}%",
+        "format-charging": "<span font='JetBrainsMono Nerd Font Propo 13' rise='-1200'>󰂄</span> {capacity}%",
+        "format-plugged": "<span font='JetBrainsMono Nerd Font Propo 13' rise='-1200'>󰚥</span> {capacity}%",
         "format-icons": ["󰁺", "󰁼", "󰁾", "󰂀", "󰁹"],
         "tooltip-format": "{timeTo} · {power:.1f} W"
     },
     "custom/notification": {
-        "format": "{icon}",
+        "format": "<span font='JetBrainsMono Nerd Font Propo 13' rise='-1200'>{icon}</span>",
         "format-icons": {
-            "notification": "󰂚", "none": "󰂜",
-            "dnd-notification": "󰂛", "dnd-none": "󰂛",
-            "inhibited-notification": "󰂚", "inhibited-none": "󰂜",
-            "dnd-inhibited-notification": "󰂛", "dnd-inhibited-none": "󰂛"
+            "notification": "󰂚",
+            "none": "󰂜",
+            "dnd-notification": "󰂛",
+            "dnd-none": "󰂛",
+            "inhibited-notification": "󰂛",
+            "inhibited-none": "󰂛",
+            "dnd-inhibited-notification": "󰂛",
+            "dnd-inhibited-none": "󰂛"
         },
         "return-type": "json",
         "exec": "swaync-client -swb",
         "on-click": "swaync-client -t -sw",
         "on-click-right": "swaync-client -d -sw",
-        "escape": true,
+        "escape": false,
         "tooltip-format": "Notifications · Super + N\nRight-click for do not disturb"
     },
     "custom/power": {
-        "format": "⏻",
+        "format": "<span font='JetBrainsMono Nerd Font Propo 13' rise='-1200'>󰐥</span>",
         "on-click": "amber-power",
         "tooltip-format": "Session · Super + Shift + X"
+    },
+    "hyprland/language": {
+        "format": "<span font='JetBrainsMono Nerd Font Propo 13' rise='-1200'>󰌌</span> {short}",
+        "on-click": "amber-keyboard",
+        "tooltip-format": "Keyboard: {long}\nClick to change"
     }
 }
