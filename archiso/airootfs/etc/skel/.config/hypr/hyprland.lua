@@ -4,9 +4,28 @@
 -- Check edits with: Hyprland --verify-config -c ~/.config/hypr/hyprland.lua
 
 local function succeeds(cmd)
-    local ok = os.execute(cmd .. " >/dev/null 2>&1")
-    return ok == true or ok == 0
+    -- Hyprland reaps its children, so os.execute always looks like a failure.
+    local pipe = io.popen(cmd .. " >/dev/null 2>&1 && echo yes")
+    local ok = pipe ~= nil and pipe:read("l") == "yes"
+    if pipe then pipe:close() end
+    return ok
 end
+
+-- Keyboard: the layout picked in the bar, else the one chosen at install.
+local function keyboard()
+    local function find(path, pattern)
+        local file = io.open(path)
+        if not file then return nil end
+        local value = file:read("a"):match(pattern)
+        file:close()
+        return value ~= "" and value or nil
+    end
+    local picked = find(os.getenv("HOME") .. "/.config/hypr/keyboard", "^([%w_]+)")
+    if picked then return picked, "" end
+    local system = "/etc/X11/xorg.conf.d/00-keyboard.conf"
+    return find(system, '"XkbLayout"%s+"([%w_,]+)"') or "us", find(system, '"XkbVariant"%s+"([%w_,-]+)"') or ""
+end
+local kb_layout, kb_variant = keyboard()
 
 local live = succeeds("test -d /run/archiso")
 -- amber-desktop exports this when VMware needs Mesa software rendering.
@@ -27,10 +46,15 @@ hl.env("QT_QPA_PLATFORM", "wayland;xcb")
 hl.env("QT_QPA_PLATFORMTHEME", "qt5ct")  -- qt5ct and qt6ct both register this key
 hl.env("QT_WAYLAND_DISABLE_WINDOWDECORATION", "1")
 hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
+-- Dark colors for nmtui, the Wi-Fi window behind the network icon.
+hl.env("NEWT_COLORS", "root=white,black window=white,black border=yellow,black shadow=black,black title=yellow,black"
+    .. " label=white,black button=black,yellow actbutton=black,yellow compactbutton=yellow,black"
+    .. " listbox=white,black actlistbox=black,yellow actsellistbox=black,yellow sellistbox=yellow,black"
+    .. " entry=white,black checkbox=white,black actcheckbox=black,yellow textbox=white,black")
 
 hl.config({
     input = {
-        kb_layout = "us", follow_mouse = 1,
+        kb_layout = kb_layout, kb_variant = kb_variant, follow_mouse = 1,
         repeat_rate = 35, repeat_delay = 250,
         touchpad = { natural_scroll = true, tap_to_click = true, disable_while_typing = true },
     },
@@ -118,10 +142,14 @@ hl.layer_rule({ name = "no-anim-selection", match = { namespace = "^(selection|h
 hl.on("hyprland.start", function()
     hl.exec_cmd("amber-wallpaper")
     hl.exec_cmd("waybar")
-    hl.exec_cmd("swaync")
+    -- As a service, so a D-Bus request at login cannot start a second copy.
+    hl.exec_cmd("systemctl --user import-environment WAYLAND_DISPLAY HYPRLAND_INSTANCE_SIGNATURE XDG_CURRENT_DESKTOP PATH;"
+        .. " systemctl --user start swaync.service")
+    hl.exec_cmd("amber-alerts")
     hl.exec_cmd("swayosd-server")
     hl.exec_cmd("/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1")
-    hl.exec_cmd("nm-applet --indicator")
+    -- Wi-Fi password prompts and alerts. Waybar hides its duplicate tray icon.
+    hl.exec_cmd("nm-applet")
     hl.exec_cmd("wl-paste --type text --watch cliphist store")
     hl.exec_cmd("wl-paste --type image --watch cliphist store")
     hl.exec_cmd("wl-clip-persist --clipboard regular")
@@ -135,9 +163,23 @@ hl.on("hyprland.start", function()
         .. " gsettings set org.gnome.desktop.interface monospace-font-name 'JetBrainsMono Nerd Font 10'")
     if not live then hl.exec_cmd("hypridle") end
     -- One-time hint on first login.
-    hl.exec_cmd("test -e ~/.cache/amber-welcomed || { sleep 4; notify-send -a AmberOS -i dialog-information"
-        .. " 'Welcome to AmberOS' 'Super+/ lists every shortcut. Super+Space opens apps, Super+V the clipboard.'"
+    hl.exec_cmd("test -e ~/.cache/amber-welcomed || { sleep 4; notify-send -a AmberOS -i /usr/share/amber/logo.svg"
+        .. " 'Welcome to AmberOS' 'Super+F1 lists every shortcut and Super+Space opens apps. Click the keyboard in the bar to change your layout.'"
         .. " && mkdir -p ~/.cache && touch ~/.cache/amber-welcomed; }")
+end)
+
+-- Hold back notification popups while the screen is shared or recorded, so
+-- private messages stay private. Screenshots end before the delay is over.
+local shares = 0
+hl.on("screenshare.state", function(active)
+    shares = math.max(0, shares + (active and 1 or -1))
+    if shares == 0 then
+        hl.exec_cmd("swaync-client -Ir screenshare -sw")
+    else
+        hl.timer(function()
+            if shares > 0 then hl.exec_cmd("swaync-client -Ia screenshare -sw") end
+        end, { timeout = 1500, type = "oneshot" })
+    end
 end)
 
 -- Window rules
@@ -175,6 +217,10 @@ hl.window_rule({
     no_focus = true,
 })
 hl.window_rule({
+    name = "popup-terminal", match = { class = "^(amber-popup)$" },
+    float = true, center = true, size = "720 520",
+})
+hl.window_rule({
     name = "scratch-terminal",
     match = { class = "^(amber-scratch)$" },
     float = true, size = "monitor_w*0.6 monitor_h*0.55", move = "monitor_w*0.2 monitor_h*0.07",
@@ -183,7 +229,7 @@ hl.on("workspace.created", function(ws)
     if ws.name == "special:terminal" and ws.is_empty then hl.exec_cmd("kitty --class amber-scratch") end
 end)
 
--- Keybinds. Every bind with a description shows up in Super+/.
+-- Keybinds. Every bind with a description shows up in Super+F1.
 local function bind(keys, dispatcher, desc, opts)
     opts = opts or {}
     opts.description = desc
@@ -206,11 +252,13 @@ launch("SHIFT + V", "amber-clipboard delete", "Delete clipboard entry")
 launch("CTRL + V", "amber-clipboard wipe", "Clear clipboard history")
 launch("N", "swaync-client -t -sw", "Notification center")
 launch("SHIFT + N", "swaync-client -d -sw", "Toggle do not disturb")
+launch("ALT + N", "swaync-client --hide-all -sw", "Dismiss notification popups")
+launch("O", "swaync-client --action-default -sw", "Open the latest notification")
 launch("CTRL + N", "amber-nightlight", "Toggle night light")
-launch("SHIFT + C", "c=$(hyprpicker -a -f hex) && notify-send -a AmberOS -i color-select 'Color copied' \"$c\"",
+launch("SHIFT + C", "c=$(hyprpicker -a -f hex) && notify-send -u low -a AmberOS -i color-select 'Color copied' \"$c\"",
     "Color picker (copies hex)")
 launch("W", "pkill -SIGUSR1 waybar", "Show or hide the bar")
-launch("slash", "amber-keybinds", "Show keybinds")
+hl.bind("SUPER + slash", hl.dsp.exec_cmd("amber-keybinds"))  -- only where / needs no Shift
 launch("F1", "amber-keybinds", "Show keybinds")
 launch("Escape", "amber-lock", "Lock screen")
 launch("SHIFT + R", "hyprctl reload", "Reload Hyprland")
@@ -247,7 +295,8 @@ for i = 1, 10 do
     hl.bind("SUPER + " .. key, hl.dsp.focus({ workspace = i }))
     hl.bind("SUPER + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }))
 end
-bind("SUPER + grave", hl.dsp.focus({ workspace = "previous" }), "Previous workspace")
+-- By position: ` on US keyboards, | on Norwegian ones.
+bind("SUPER + code:49", hl.dsp.focus({ workspace = "previous" }), "Previous workspace")
 bind("SUPER + mouse_down", hl.dsp.focus({ workspace = "e+1" }), "Next workspace")
 bind("SUPER + mouse_up", hl.dsp.focus({ workspace = "e-1" }), "Previous workspace")
 bind("SUPER + S", hl.dsp.workspace.toggle_special("magic"), "Scratchpad")

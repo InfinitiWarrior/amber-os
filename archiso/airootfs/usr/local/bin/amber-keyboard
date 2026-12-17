@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Choose the keyboard layout. Usage: amber-keyboard [layout code, e.g. no]
+# hyprland.lua reads the saved choice; delete the file to use the system layout.
+file=${XDG_CONFIG_HOME:-$HOME/.config}/hypr/keyboard
+layouts=$(awk '/^! /{on = ($2 == "layout"); next} on && NF {code = $1; $1 = ""; printf "%s (%s)\n", substr($0, 2), code}' \
+    /usr/share/X11/xkb/rules/evdev.lst | sort)
+code=${1:-}
+if [[ -z $code ]]; then
+    pick=$(wofi --dmenu --prompt 'Keyboard layout' --cache-file /dev/null <<<"$layouts") || exit 0
+    code=${pick##*\(} code=${code%\)}
+fi
+grep -qF "($code)" <<<"$layouts" || { echo "amber-keyboard: unknown layout '$code'" >&2; exit 1; }
+mkdir -p "${file%/*}" && echo "$code" > "$file" && hyprctl reload >/dev/null
+notify-send -u low -a AmberOS -i input-keyboard 'Keyboard layout' "$(grep -F "($code)" <<<"$layouts")"

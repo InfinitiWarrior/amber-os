@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Toggle a warm screen filter.
 if pkill -x hyprsunset; then
-    notify-send -a AmberOS -i weather-clear 'Night light' 'Off'
+    notify-send -u low -a AmberOS -i weather-clear 'Night light' 'Off'
 else
     hyprsunset -t "${AMBER_NIGHTLIGHT_TEMP:-4000}" >/dev/null 2>&1 &
     disown
-    notify-send -a AmberOS -i weather-clear-night 'Night light' 'On'
+    notify-send -u low -a AmberOS -i weather-clear-night 'Night light' 'On'
 fi

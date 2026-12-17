@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The live user has no password, so a lock screen could never be unlocked.
 if [[ -d /run/archiso ]]; then
-    notify-send -a AmberOS -i system-lock-screen 'Lock screen' 'Disabled in the live session'
+    notify-send -u low -a AmberOS -i system-lock-screen 'Lock screen' 'Disabled in the live session'
     exit 0
 fi
 pidof hyprlock >/dev/null || exec hyprlock
