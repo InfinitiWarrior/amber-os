@@ -79,13 +79,27 @@ def main():
     action = parser.add_mutually_exclusive_group(required=True)
     action.add_argument("--dry-run", action="store_true", help="read-only preflight")
     action.add_argument("--apply", action="store_true", help="validate, convert and verify")
+    action.add_argument("--prepare-kernel", action="store_true", help="build disk boot files after conversion")
+    action.add_argument("--verify-kernel", action="store_true", help="verify disk boot files read-only")
+    parser.add_argument("--boot-layout", choices=["root-ext4"],
+                        help="required for kernel actions, /boot on the plain ext4 root")
     args = parser.parse_args()
-    worker = Path(__file__).resolve().with_name("prepare.py").read_text()
+    kernel = args.prepare_kernel or args.verify_kernel
+    if kernel != bool(args.boot_layout):
+        parser.error("specify --boot-layout root-ext4 only and always for kernel actions")
+    source = Path(__file__).resolve().parent
+    worker = (source / "prepare.py").read_text()
+    if kernel:
+        worker += "\n" + (source / "kernel.py").read_text()
     fd = open_target(args.target)
+    if kernel:
+        require(stat.S_ISDIR(os.lstat("boot").st_mode) and
+                os.stat("boot").st_dev == os.fstat(fd).st_dev and
+                not os.path.samefile("boot", "/boot"), "expected a private /boot on the target root")
     check_links()
     # Pass trusted code in memory. The target copy disappears during pacman -R.
     # No host paths, inherited PATH, terminal input or host service sockets.
-    for apply in ([False, True] if args.apply else [False]):
+    for apply in ([False, True] if args.apply or args.prepare_kernel else [False]):
         print(f"AmberOS {args.target} | {'apply' if apply else 'preflight'}", flush=True)
         cmd = ["/usr/bin/bwrap", "--unshare-pid", "--unshare-ipc", "--unshare-net",
                "--unshare-uts", "--new-session", "--die-with-parent",
@@ -94,7 +108,7 @@ def main():
                "--chdir", "/", "--cap-drop", "ALL", "--cap-add", "CAP_DAC_OVERRIDE",
                "--cap-add", "CAP_CHOWN", "--cap-add", "CAP_FOWNER", "--cap-add", "CAP_SYS_CHROOT",
                "--", "/usr/bin/python", "-I", "-B", "-u", "-c",
-               worker + f"\nprepare({apply})"]
+               worker + f"\nprepare({apply}, {kernel}, {args.verify_kernel})"]
         result = subprocess.run(cmd, pass_fds=(fd,), stdin=subprocess.DEVNULL,
                                 env={"PATH": "/usr/bin", "HOME": "/root", "LC_ALL": "C"})
         require(result.returncode == 0, f"target validation or conversion failed ({result.returncode})")

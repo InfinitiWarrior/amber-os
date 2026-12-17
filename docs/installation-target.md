@@ -1,7 +1,8 @@
 # Preparing an offline AmberOS root
 
-Phase 3B converts a **fresh, trusted Phase 3B SquashFS extraction** before
-any permanent user, filesystem, boot or login configuration. This interface
+Use a **fresh, trusted SquashFS extraction from the same ISO**. Phase 3B
+removes live behavior. Phase 3C builds and validates the disk kernel and
+initramfs before credentials and bootloader setup. This interface
 does not partition, format, install GRUB, start services or create users.
 No systemd unit or Archiso boot hook invokes it.
 
@@ -39,8 +40,13 @@ def prepare_unpacked_root(root_fd, target):
     flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW
     with os.fdopen(os.open(marker, flags, 0o600, dir_fd=root_fd), "w") as stream:
         stream.write(f"amber-install-v1 {info.st_dev}:{info.st_ino}\n")
-    for action in ("--dry-run", "--apply"):
-        subprocess.run(["/usr/bin/amber-prepare-target", "--target", target, action], check=True)
+    command = ["/usr/bin/amber-prepare-target", "--target", target]
+    layout = ["--boot-layout", "root-ext4"]
+    for args in (["--dry-run"], ["--apply"], ["--prepare-kernel", *layout],
+                 ["--verify-kernel", *layout]):
+        if not os.path.samestat(info, os.stat(target)):
+            raise ValueError("installation root changed")
+        subprocess.run(command + args, check=True)
     os.unlink(marker, dir_fd=root_fd)
 ```
 
@@ -56,6 +62,8 @@ For an already designated root the complete command interface is
 ```sh
 amber-prepare-target --target "$target" --dry-run
 amber-prepare-target --target "$target" --apply
+amber-prepare-target --target "$target" --prepare-kernel --boot-layout root-ext4
+amber-prepare-target --target "$target" --verify-kernel --boot-layout root-ext4
 ```
 
 Exit 0 means the selected operation succeeded. Exit 2 indicates invalid CLI
@@ -98,7 +106,7 @@ The package manager checks the local dependency database and the two
 packages' file metadata. The removal is an explicit `pacman -R` transaction.
 A temporary hook override in private `/run` defers only
 `90-mkinitcpio-install.hook` until the proper boot filesystem is mounted.
-The target retains Arch's disk-root mkinitcpio defaults. A fresh persistent
+Phase 3B retains Arch's base mkinitcpio configuration. A fresh persistent
 keyring is generated with `pacman-key --init` and
 `pacman-key --populate archlinux` using the target keyring package.
 The existing official HTTPS mirrors and required package signatures remain.
@@ -120,10 +128,61 @@ the profile against this manifest before packaging.
     LC_ALL=C sort -z | xargs -0 sha256sum) > repo/pkgbuilds/amber-live/profile.sha256
 ```
 
+## Kernel actions
+
+The only supported layout is a plain ext4 root with its own ordinary
+`/boot` directory. The caller must verify that the intended root is mounted
+or use a disposable ext4 staging tree. The tool checks the filesystem,
+designation and directory identity. It cannot infer the selected disk from
+an arbitrary directory. Defer the ESP mount until after both kernel actions.
+A missing boot directory, symlink, nested mount, separate boot fstab entry,
+nonempty initial boot directory or unknown preset stops the job.
+
+`--prepare-kernel` requires successful conversion and repeats read-only
+preflight before writing. It discovers the sole installed kernel under
+`/usr/lib/modules`, checks Pacman ownership, package contents, pkgbase,
+bzImage release and module metadata, then runs the target's
+`depmod -a <release>`. It feeds the relative package path
+`usr/lib/modules/<release>/vmlinuz` to the target's
+`/usr/share/libalpm/scripts/mkinitcpio install` from the target root.
+That is the NeedsTargets interface of Arch's installed
+`90-mkinitcpio-install.hook`. It copies the kernel and runs
+`mkinitcpio -p linux` using the existing default preset. Review this adapter
+if the package changes its hook interface. There is no host kernel
+selection or online package requirement.
+
+The target-only file `/etc/mkinitcpio.conf.d/90-amber-disk.conf` selects
+
+```bash
+HOOKS=(base systemd microcode modconf keyboard sd-vconsole block filesystems fsck)
+```
+
+With no hardware filtering, the default image covers both microcode vendors
+and generic storage. Graphics drivers load from the real root. The current
+preset has a single active image. Its commented fallback would omit
+`autodetect`, which is already absent. Keep the vendor preset and Pacman
+hooks in place for upgrades. Archiso empties the SFS boot directory,
+including standalone microcode images. Early microcode comes from the
+firmware trees in the target. Reinstalling the signed microcode packages
+also restores their standalone files.
+
+`--verify-kernel` binds read-only and requires the completed disk policy.
+It compares `/boot/vmlinuz-linux` to the package source. It inspects
+`/boot/initramfs-linux.img` via lsinitcpio, including the active hooks,
+module release, systemd switch-root support, filesystem checker and
+microcode. Drivers may be built in or packaged in the image. Generic
+filesystem drivers can include OverlayFS and SquashFS. There is no live
+discovery or live root requirement.
+
+A repeat validates the existing pair without rewriting it. On a handled
+initial generation failure the worker removes the new pair and drop-in.
+An incomplete or changed target must be discarded and extracted again.
+Keep both actions before user creation and the final login policy.
+
 ## Repeatable disposable test
 
 On the Arch builder, run as an ordinary user with subordinate IDs, Bubblewrap,
-xorriso, squashfs-tools and sufficient space for an expanded SFS. Supply
+xorriso, squashfs-tools and ext4 scratch space for an expanded SFS. Supply
 a trusted ISO built from this checkout, an existing scratch parent and
 optionally an official cached package with a sibling `.sig`.
 
@@ -136,26 +195,49 @@ exercises negative inputs, checks the package inventory, sudo, desktop,
 service links, content, signed package and repeatability, and verifies the
 source hash again. It never accepts a pre-existing extraction as a test target.
 
-## Phase 3C and 3D handoff
+The suite also exercises kernel actions and rejects a corrupted image.
+After the signature probe package you may pass signed cached linux,
+mkinitcpio and microcode archives with matching adjacent signatures. Each
+is installed only in the disposable target after removing its generated
+boot output. Finish at the original installed versions. For an optional
+direct boot use QEMU, e2fsprogs, 4 GiB guest RAM and room for an additional
+10 GiB virtual filesystem file.
 
-For the first plain disk-root UEFI VM, confirm storage and mount ordering
-before the offline job. After preparation restore the intended mounts,
-write target fstab using filesystem identities, configure hostname, hosts,
-locale, machine ID, login and users. Validate the kernel release against
-`/usr/lib/modules/<release>/pkgbase` and `modules.dep`. In the **future
-target chroot** place that release's `vmlinuz` as `/boot/vmlinuz-linux`,
-refresh module dependencies and run `mkinitcpio -p linux` using
-`/etc/mkinitcpio.d/linux.preset`. Inspect the image with `lsinitcpio`.
-Require the actual storage and filesystem drivers. Reject Archiso hooks,
-ISO UUID, overlay and live command-line options. Encryption, LVM, RAID
-and separate boot layouts require explicit policy before supporting them.
+```sh
+AMBER_DIRECT_BOOT=1 ./tests/prepare-target.sh "$iso" "$scratch_parent"
+```
 
-In a later disposable UEFI VM with its own NVRAM and ESP mounted at
-`/boot/efi`, use GRUB's x86_64-efi target, that EFI directory and boot ID
-AmberOS. Generate `/boot/grub/grub.cfg` with grub-mkconfig, verify the
-root UUID, EFI file, NVRAM entry and kernel paths, then boot twice with
-the ISO disconnected. Verify persistent authentication, keyring, networking
-and clean systemd state. No such bootloader operations run in Phase 3B.
+This populates a private regular file with the prepared root, sets a
+test-only UUID fstab and service, and boots QEMU via `-kernel` and
+`-initrd` on a VirtIO snapshot. The service checks the UUID, ext4 root,
+release, installed files and write access, then powers off. This bypasses
+firmware boot selection and GRUB. It exercises no normal login or desktop
+on the installed side.
+
+## Phase 3D Calamares handoff
+
+1. Confirm the selected root, mount it and run `unpackfs`. For media
+   copied to RAM, resolve the actual SFS source before unpacking.
+2. Keep the verified root mounted and detach nested filesystems before
+   the external live job. Select target keyboard settings before building
+   if they differ from the shipped console keymap. Run the four actions
+   above with one marker. Abort on failure and retain logs.
+3. Restore required mount points including the verified ESP at
+   `/boot/efi`. Run `machineid`, `fstab`, locale and keyboard setup,
+   `users`, network and `services-systemd`. Verify fstab UUIDs, login
+   and authenticated sudo. Avoid overwriting the chosen early keymap.
+4. Skip a duplicate `initcpio` job. Calamares 3.3.14's
+   [InitcpioJob](https://github.com/calamares/calamares/blob/v3.3.14/src/modules/initcpio/InitcpioJob.cpp)
+   invokes the target preset but leaves kernel placement to other code.
+   Its [initcpiocfg](https://github.com/calamares/calamares/blob/v3.3.14/src/modules/initcpiocfg/main.py)
+   rewrites the main configuration. The AmberOS job already generates
+   and checks the pair. If later changes require a rebuild, use the
+   maintained preset job once after those changes and revalidate the result.
+5. In a later disposable UEFI VM, enable `grubcfg` and `bootloader` only
+   after validating mount identities. Check the GRUB entry, UUID,
+   kernel and initramfs paths, EFI file and VM NVRAM entry. Run
+   `umount` and boot twice without the ISO or QEMU kernel arguments.
+   Validate persistent login, networking, package trust and system health.
 
 Reference manuals for [Bubblewrap](https://man.archlinux.org/man/bwrap.1.en),
 [Pacman](https://man.archlinux.org/man/pacman.8.en),

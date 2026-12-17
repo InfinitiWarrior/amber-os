@@ -14,6 +14,10 @@ RULE = "%wheel ALL=(ALL:ALL) PASSWD: ALL\n"
 KEYS = Path("/etc/pacman.d/gnupg")
 OS_RELEASE = Path("/etc/os-release")
 ARCHISO = Path("/etc/mkinitcpio.conf.d/archiso.conf")
+DISK_CONF = ARCHISO.with_name("90-amber-disk.conf")
+# Keep the vendor preset. Build one portable image with both CPU vendors'
+# early microcode and the complete block and filesystem hooks.
+DISK_POLICY = "HOOKS=(base systemd microcode modconf keyboard sd-vconsole block filesystems fsck)\n"
 INSTALLER = Path("/etc/calamares")
 UNITS = ("amber-live-user.service", "amber-desktop.service",
          "pacman-init.service", "etc-pacman.d-gnupg.mount")
@@ -130,15 +134,18 @@ def check_boot(live):
     require(re.findall(r"^HOOKS=\(([^)]*)\)", hooks, re.M) ==
             ["base systemd autodetect microcode modconf kms keyboard sd-vconsole block filesystems fsck"],
             "review disk-root hooks")
-    require(set(ARCHISO.parent.glob("*.conf")) == ({ARCHISO} if live else set()),
-            "unexpected initramfs override")
+    expected = {ARCHISO} if live else set()
+    if not live and os.path.lexists(DISK_CONF):
+        require(regular(DISK_CONF) == DISK_POLICY, "modified disk policy")
+        expected.add(DISK_CONF)
+    require(set(ARCHISO.parent.glob("*.conf")) == expected, "unexpected initramfs override")
     preset = regular(Path("/etc/mkinitcpio.d/linux.preset"))
     require('ALL_kver="/boot/vmlinuz-linux"' in preset and
             'default_image="/boot/initramfs-linux.img"' in preset, "unexpected kernel preset")
     kernels = list(Path("/usr/lib/modules").glob("*/vmlinuz"))
     require(len(kernels) == 1 and kernels[0].is_file() and
             (kernels[0].parent / "modules.dep").is_file(), "missing or ambiguous kernel/modules")
-    print(f"Kernel available at {kernels[0]}. Boot files deferred until target mounts are ready.")
+    print(f"Target kernel source: {kernels[0]}")
 
 
 def check_clean():
@@ -183,7 +190,7 @@ def convert(files, identity):
         run("gpgconf", "--homedir", str(KEYS), "--kill", "all")
 
 
-def prepare(apply):
+def prepare(apply, kernel=False, verify=False):
     try:
         for name in ("etc", "etc/sudoers.d", "etc/pacman.d", "etc/pacman.d/hooks",
                      "etc/mkinitcpio.conf.d", "etc/systemd/system", "usr/lib/systemd/system",
@@ -197,12 +204,16 @@ def prepare(apply):
         before = inventory()
         live = REMOVE <= before.keys()
         require(live or not REMOVE.intersection(before), "incomplete live package set")
+        require(not (kernel and live), "run --apply before kernel preparation")
         check_auth(live)
         check_units(live)
         check_boot(live)
         if not live:
             require(identity == release, "live metadata remains")
             check_clean()
+            if kernel:
+                prepare_kernel(apply, verify)
+                return
             print("Already prepared. No changes.")
             return
         require(not os.path.lexists(KEYS) and not INSTALLER.is_symlink() and

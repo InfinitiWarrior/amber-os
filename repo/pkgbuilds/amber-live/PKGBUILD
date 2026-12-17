@@ -2,7 +2,7 @@
 #AmberOS: Amber-live build package
 pkgname=amber-live
 pkgver=1
-pkgrel=3
+pkgrel=4
 pkgdesc="AmberOS live session and offline target preparation"
 arch=('x86_64')
 url="https://github.com/InfinitiWarrior/amber-os"
@@ -11,7 +11,7 @@ depends=('bash' 'shadow' 'systemd' 'util-linux' 'libglvnd' 'sudo' 'pacman' 'arch
 source=('amber-live-user.service' 'amber-setup-live-user.sh' 'autologin.conf'
         'amber-desktop' 'amber-egl-check.c' 'amber-desktop.service' 'pacman-init.service'
         'etc-pacman.d-gnupg.mount' '98-amber-archiso.rules' '99-wheel' 'motd'
-        'amber-prepare-target' 'prepare.py' 'profile.sha256')
+        'amber-prepare-target' 'prepare.py' 'kernel.py' 'profile.sha256')
 sha256sums=('fbaa44fc4a4362792b543efa4a0d8fded8fa1f98fc5fb8521f7fda6dc9870999'
             '0add84c015943e90f0660cefa352f9db047ac9752fa6175d7af800e64aee2966'
             'e74a491ef795f0d9061a14105a3c6ce0494959d548c728383cbf669ed874fa92'
@@ -23,8 +23,9 @@ sha256sums=('fbaa44fc4a4362792b543efa4a0d8fded8fa1f98fc5fb8521f7fda6dc9870999'
             '548ab1b2fd22d13dac83c2ba60516584ad12bc86b1c69ec9b67380c8b1e1a324'
             'b30556679218bb27868357baa8d631f69a4207eb3cfdac1badddda7008db16fe'
             'f0f7376f7b84028f552585274dd6deaf442905ddd7408c3a79d9a4e37252670d'
-            '13eb8248cafa81f760675891dc54979d4e286b88dde3e8a7e88cbbf79417e0a5'
-            '2b010c8aba507db8b0d3fe766173b90c15063578591e0fdadc7622482aa1d272'
+            '26db0381b9f4a7122d091b687d53441729ee5d84eabf0c23179da200578d7ad8'
+            'c5b4ce3db5ce7a594f38a2b2a6e0aa89c3ab413c51a6025cb8bfd19db337d7ca'
+            'e7f78207a35f90be6363fb88f4d8e3fdc53fef18fca77b4857bd3e021dbb8d43'
             '713d170c9122a26aa627d7a3c38616c55b9187b38a7642e2cf03f76727dd50df')
 
 build() {
@@ -48,7 +49,7 @@ package() {
     install -dm750 "$pkgdir/etc/sudoers.d"
     install -m440 99-wheel "$pkgdir/etc/sudoers.d/"
     install -m755 amber-prepare-target "$pkgdir/usr/lib/amber/"
-    install -m644 prepare.py profile.sha256 "$pkgdir/usr/lib/amber/"
+    install -m644 prepare.py kernel.py profile.sha256 "$pkgdir/usr/lib/amber/"
     install -d "$pkgdir/usr/bin"
     ln -s ../lib/amber/amber-prepare-target "$pkgdir/usr/bin/"
 }
