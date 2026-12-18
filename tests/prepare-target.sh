@@ -59,7 +59,7 @@ shared() {
         sort -z | xargs -0 sha256sum) | sha256sum
 }
 guest pacman -Q > "$scratch/before"
-guest pacman -Qkk amber-live mkinitcpio-archiso
+guest pacman -Qkk amber-live calamares mkinitcpio-archiso
 guest pacman -Ql amber-live
 [[ -x $root/usr/bin/amber-prepare-target ]]
 cmp "$tool" "$root/usr/lib/amber/amber-prepare-target"
@@ -130,9 +130,9 @@ shared > "$scratch/shared"
 "$tool" --target "$root" --apply
 guest pacman -Dk
 guest pacman -Q > "$scratch/after"
-grep -Ev '^(amber-live|mkinitcpio-archiso) ' "$scratch/before" | diff -u - "$scratch/after"
+grep -Ev '^(amber-live|calamares|mkinitcpio-archiso) ' "$scratch/before" | diff -u - "$scratch/after"
 wc -l "$scratch"/{before,after}
-pass "Only two exact live packages removed, local dependency database consistent"
+pass "Only three exact live packages removed, local dependency database consistent"
 guest visudo -c
 ! grep -R -E '^[^#]*NOPASSWD' "$root/etc/sudoers.d" || die "Passwordless sudo"
 grep -Fx '%wheel ALL=(ALL:ALL) PASSWD: ALL' "$root/etc/sudoers.d/10-amber-admin"
@@ -147,6 +147,7 @@ for tree in etc usr/lib; do
     [[ ! -e $root/$tree/udev/rules.d/98-amber-archiso.rules ]]
 done
 [[ ! -e $root/etc/motd && ! -e $root/etc/calamares && ! -e $root/etc/mkinitcpio.conf.d/archiso.conf ]]
+[[ ! -e $root/usr/bin/amber-installer && ! -e $root/usr/bin/calamares && ! -e $root/usr/share/applications/amber-installer.desktop ]]
 [[ -z $(find "$root/usr/lib/initcpio" -name 'archiso*' -print) ]]
 grep '^HOOKS=' "$root/etc/mkinitcpio.conf"
 guest pacman -Q linux linux-firmware grub efibootmgr
@@ -154,7 +155,7 @@ ls -l "$root"/usr/lib/modules/*/{vmlinuz,modules.dep}
 [[ ! -e $root/boot/initramfs-linux.img && ! -e $root/boot/vmlinuz-linux ]]
 pass "Live services, links, hooks and overrides gone. Kernel preserved and boot deferred"
 shared | cmp - "$scratch/shared"
-guest pacman -Q hyprland waybar rofi wofi kitty firefox thunar pipewire wireplumber networkmanager
+guest pacman -Q hyprland waybar rofi wofi kitty firefox thunar pipewire wireplumber networkmanager sddm xorg-server
 guest systemctl is-enabled NetworkManager.service
 for name in clipboard keybinds lock nightlight power screenshot wallpaper; do
     [[ $(stat -c '%u:%g:%a' "$root/usr/local/bin/amber-$name") == 0:0:755 ]]

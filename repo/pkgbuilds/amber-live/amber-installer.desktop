@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Install AmberOS
+Comment=Offline UEFI installation on a new empty disk (20 GiB minimum)
+Exec=/usr/bin/amber-installer
+Icon=/usr/share/amber/logo.svg
+Terminal=false
+Categories=System;

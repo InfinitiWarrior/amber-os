@@ -4,19 +4,19 @@ componentName:  amber
 welcomeStyleCalamares:  false
 welcomeExpandingLogo:   true
 windowExpanding:        normal
-windowSize:             800px,520px
+windowSize:             960px,620px
 windowPlacement:        center
 sidebar:                widget
 navigation:             widget
 
 strings:
-    productName:            "amber-os"
-    shortProductName:       "amber-os"
+    productName:            "AmberOS"
+    shortProductName:       "AmberOS"
     version:                "rolling"
     shortVersion:           "rolling"
-    versionedName:          "amber-os rolling"
-    shortVersionedName:     "amber-os"
-    bootloaderEntryName:    "amber-os"
+    versionedName:          "AmberOS rolling"
+    shortVersionedName:     "AmberOS"
+    bootloaderEntryName:    "AmberOS"
     productUrl:             "https://github.com/infinitiwarrior/amber-os"
     supportUrl:             "https://github.com/infinitiwarrior/amber-os/issues"
     knownIssuesUrl:         "https://github.com/infinitiwarrior/amber-os/issues"

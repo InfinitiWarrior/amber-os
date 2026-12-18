@@ -8,7 +8,7 @@ import subprocess
 import sys
 import tempfile
 
-REMOVE = {"amber-live", "mkinitcpio-archiso"}
+REMOVE = {"amber-live", "calamares", "mkinitcpio-archiso"}
 ADMIN = Path("/etc/sudoers.d/10-amber-admin")
 RULE = "%wheel ALL=(ALL:ALL) PASSWD: ALL\n"
 KEYS = Path("/etc/pacman.d/gnupg")

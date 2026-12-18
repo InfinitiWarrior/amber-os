@@ -14,7 +14,7 @@ Presentation {
     Slide {
         Text {
             anchors.centerIn: parent
-            text: "Installing amber-os"
+            text: "Installing AmberOS"
             color: "#FF9A17"
             font.pixelSize: 28
         }

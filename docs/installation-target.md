@@ -53,7 +53,7 @@ def prepare_unpacked_root(root_fd, target):
 The marker is an explicit opt-in bound to the directory's device and inode.
 It is not proof of authenticity. Keep it through validation and any repeats.
 The caller removes it only after successful handoff. Never generate one for
-an arbitrary user-supplied path. A later Calamares job should use its
+an arbitrary user-supplied path. The Calamares job must use its
 verified unpack destination, pass an argv array directly, capture stdout
 and stderr, and stop the installation on any nonzero exit.
 
@@ -91,6 +91,8 @@ and mount changes during the job are outside the contract.
 | `amber-live` | `/usr/lib/amber` setup, VMware launcher, EGL probe, preparation code and manifest, `/usr/bin/amber-prepare-target` | Removed by Pacman |
 | `amber-live` | Vendor units and wants under `/usr/lib/systemd/system`, TTY1 autologin, TTY7 desktop, user setup, Pacman init and tmpfs keyring | Removed together, ordinary getty remains |
 | `amber-live` | `/etc/motd`, `/etc/sudoers.d/99-wheel`, `/usr/lib/udev/rules.d/98-amber-archiso.rules` | Removed, authenticated wheel policy in `10-amber-admin` mode 0440 |
+| `amber-live` | Install AmberOS launcher, privileged helper, Polkit rule and action, `amberinstall` jobs | Removed from the target while the ISO continues running |
+| `calamares` | Installer executable, modules and resources | Removed in the same transaction, without recursive dependency removal |
 | `mkinitcpio-archiso` | Archiso hooks and install scripts | Removed by Pacman |
 | Archiso profile | `/etc/mkinitcpio.conf.d/archiso.conf` and `/etc/calamares` templates | Only manifest-matched files removed |
 | Archiso build | `IMAGE_ID`, `IMAGE_VERSION`, temporary local repository and build hooks | Strip image fields, reject leaked build config |
@@ -102,7 +104,7 @@ dependencies and runtime state. A local `systemctl disable` alone cannot
 remove package-owned vendor dependencies. Conversion removes the links
 and units together. The recovery entry still uses `amber.text`.
 
-The package manager checks the local dependency database and the two
+The package manager checks the local dependency database and the three
 packages' file metadata. The removal is an explicit `pacman -R` transaction.
 A temporary hook override in private `/run` defers only
 `90-mkinitcpio-install.hook` until the proper boot filesystem is mounted.
@@ -216,16 +218,25 @@ on the installed side.
 
 ## Phase 3D Calamares handoff
 
-1. Confirm the selected root, mount it and run `unpackfs`. For media
-   copied to RAM, resolve the actual SFS source before unpacking.
-2. Keep the verified root mounted and detach nested filesystems before
-   the external live job. Select target keyboard settings before building
-   if they differ from the shipped console keymap. Run the four actions
-   above with one marker. Abort on failure and retain logs.
-3. Restore required mount points including the verified ESP at
-   `/boot/efi`. Run `machineid`, `fstab`, locale and keyboard setup,
-   `users`, network and `services-systemd`. Verify fstab UUIDs, login
-   and authenticated sudo. Avoid overwriting the chosen early keymap.
+The [sequence](../archiso/airootfs/etc/calamares/settings.conf) uses
+[Amber Python jobs](../repo/pkgbuilds/amber-live/main.py) at six boundaries.
+Only run the installer in a disposable UEFI VM with a new virtual disk.
+The live helper uses Polkit and the active local amber session's Wayland
+socket. It creates a private mount namespace so failed jobs cannot leave
+mounts attached to the live desktop. This does not undo disk writes.
+
+1. The [Calamares patch](../repo/pkgbuilds/calamares/amber.patch) passes the
+   explicit erase choice to preflight. Reject missing media, BIOS, busy,
+   undersized or nonempty disks before the partition jobs. Record the
+   kernel disk sequence number. Only the normal ISO mount is supported.
+2. Check both new GPT partitions against the selected device and UUIDs.
+   Mount ext4 alone and extract with `unsquashfs`. This replaces the
+   usual mount-before-unpack sequence, which would add child mounts too
+   early. Run the keyboard job, then the four operations above. Release
+   the marker only on success and unmount the root.
+3. Let `mount` restore the root, ESP and runtime mounts. Verify them before
+   applying permanent settings. Enable NetworkManager and SDDM on the
+   target only. The existing wheel policy requires the user password.
 4. Skip a duplicate `initcpio` job. Calamares 3.3.14's
    [InitcpioJob](https://github.com/calamares/calamares/blob/v3.3.14/src/modules/initcpio/InitcpioJob.cpp)
    invokes the target preset but leaves kernel placement to other code.
@@ -233,11 +244,16 @@ on the installed side.
    rewrites the main configuration. The AmberOS job already generates
    and checks the pair. If later changes require a rebuild, use the
    maintained preset job once after those changes and revalidate the result.
-5. In a later disposable UEFI VM, enable `grubcfg` and `bootloader` only
-   after validating mount identities. Check the GRUB entry, UUID,
-   kernel and initramfs paths, EFI file and VM NVRAM entry. Run
-   `umount` and boot twice without the ISO or QEMU kernel arguments.
-   Validate persistent login, networking, package trust and system health.
+5. Check fstab UUIDs, mount identities and boot inputs before running
+   `bootloader`. Verify the resulting GRUB configuration and EFI fallback
+   executable before `umount`. For acceptance, boot twice without the
+   ISO or direct kernel arguments and check login, networking, package
+   trust and system health.
+
+On failure, check `/var/log/amber-install.log` and
+`/var/log/amber-calamares.log` on the live system before shutting down.
+Discard the affected virtual disk and start again with a fresh one.
+Do not manually mark or resume a partially prepared target.
 
 Reference manuals for [Bubblewrap](https://man.archlinux.org/man/bwrap.1.en),
 [Pacman](https://man.archlinux.org/man/pacman.8.en),

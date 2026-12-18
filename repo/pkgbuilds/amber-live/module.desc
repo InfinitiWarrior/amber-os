@@ -1,0 +1,5 @@
+---
+type: job
+name: amberinstall
+interface: python
+script: main.py

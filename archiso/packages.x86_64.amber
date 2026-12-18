@@ -1,7 +1,7 @@
 # Local packages built and installed by build.sh. Use recipe directory names.
 amber-live
+calamares
 
 # Deferred recipes
-# calamares
 # amber-nuclei
 # amber-feroxbuster

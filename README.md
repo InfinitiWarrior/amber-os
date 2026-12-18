@@ -2,7 +2,8 @@
 
 The first UEFI entry starts Hyprland on TTY7 as `amber`. The same account
 has an independent Bash login on TTY1 with passwordless sudo. Use the ISO
-on a trusted machine or in a VM. Calamares is excluded from the image.
+on a trusted machine or in a VM. The optional installer is for disposable
+UEFI VM testing. It never starts automatically.
 
 ## Live desktop
 
@@ -67,11 +68,20 @@ Right-click an image in Thunar and pick **Set as Wallpaper**, or run
 Swaybg works on the virtual display where Hyprpaper could not allocate a
 graphics buffer.
 
-## Offline installation preparation
+## Offline installation in a disposable VM
 
-The [installation target guide](docs/installation-target.md) covers the
-removable live package, explicit offline conversion, disposable regression
-test and future installer handoff. Normal live boot never runs the converter.
+Boot the ISO with x86_64 UEFI, Secure Boot off, private firmware variables
+and one **new empty virtual disk** of at least 20 GiB (40 GiB recommended).
+Use 6 GiB RAM if possible. Do not attach real disks or host storage. Keep
+the ISO mounted. Open **Install AmberOS** via Super+Space. Check the disk
+identity before selecting Erase and again before confirming. The only
+supported layout is GPT with a FAT32 ESP at `/boot/efi` and an ext4 root
+containing `/boot`. No dual boot, encryption, swap or manual layout.
+
+Choose a permanent account distinct from `amber`. The user password is
+required for sudo. After successful completion, shut down, disconnect the
+ISO and boot the virtual disk. See the [installation target guide](docs/installation-target.md)
+for the preparation contract, failure diagnostics and verification.
 
 ## Recovery
 
@@ -145,11 +155,18 @@ initialized Arch keyring and network access. Install the build tools once:
 
 ```sh
 sudo pacman -Syu --needed archiso base-devel dosfstools mtools shadow libglvnd
+# Review the recipe, then install its build and runtime dependencies.
+makepkg_deps=$(cd repo/pkgbuilds/calamares && makepkg --printsrcinfo |
+  awk '$1 == "depends" || $1 == "makedepends" { print $3 }')
+sudo pacman -S --needed $makepkg_deps
 ```
 
 Run the build as a regular user with subordinate UID and GID ranges in
 `/etc/subuid` and `/etc/subgid`. Archiso 92 uses unprivileged user namespaces.
-Allow about 20 GiB of free space for packages, staging and output.
+Allow about 30 GiB of free space for packages, compilation, staging and output.
+The first build downloads the pinned Calamares source, checks both source
+hashes and compiles the Qt 6 installer. Use a disposable Arch builder if
+you want to keep those build dependencies off your workstation.
 
 ```sh
 ./build.sh
