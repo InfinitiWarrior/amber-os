@@ -28,6 +28,7 @@ depends=(
     
     # Core utilities
     'sudo' 'polkit' 'bash-completion' 'zsh' 'zsh-completions'
+    'zsh-autosuggestions' 'zsh-syntax-highlighting' 'fish'
     'man-db' 'man-pages' 'which' 'less' 'nano' 'vim' 'neovim' 'git'
     'wget' 'curl' 'rsync' 'tar' 'gzip' 'bzip2' 'xz' 'zstd' 'unzip' '7zip'
     'jq' 'yq' 'tree' 'htop' 'btop' 'fastfetch' 'pciutils' 'usbutils'
@@ -38,9 +39,10 @@ depends=(
     'eza' 'git-delta' 'procs' 'dust' 'tealdeer' 'navi' 'atuin' 'direnv'
     
     # Hyprland ecosystem
-    'hyprland' 'hyprpaper' 'hyprlock' 'hypridle' 'hyprpicker' 'hyprcursor'
-    'hyprutils' 'hyprwayland-scanner' 'hyprlang' 'hyprlauncher'
-    'waybar' 'swaync' 'rofi' 'wofi' 'awww' 'swaybg' 'grim' 'slurp' 'swappy'
+    'hyprland' 'hyprlock' 'hypridle' 'hyprpicker' 'hyprcursor'
+    'hyprsunset' 'swayosd' 'wl-clip-persist' 'brightnessctl' 'playerctl'
+    'polkit-gnome' 'libnotify' 'sound-theme-freedesktop' 'xdg-user-dirs'
+    'waybar' 'swaync' 'rofi' 'wofi' 'swaybg' 'grim' 'slurp' 'swappy'
     'wl-clipboard' 'cliphist' 'xdg-desktop-portal-hyprland' 'xdg-desktop-portal-gtk'
     'qt5-wayland' 'qt6-wayland'
     
@@ -61,7 +63,10 @@ depends=(
     
     # GTK/Qt theming
     'gtk3' 'gtk4' 'libadwaita' 'qt5ct' 'qt6ct' 'kvantum' 'nwg-look'
-    'gnome-themes-extra' 'adw-gtk-theme'
+    'gnome-themes-extra' 'adw-gtk-theme' 'papirus-icon-theme'
+    
+    # Media (defaults in mimeapps.list)
+    'imv' 'mpv'
     
     # Browser
     'firefox' 'firefox-i18n-en-us'
