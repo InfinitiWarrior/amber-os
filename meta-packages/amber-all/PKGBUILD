@@ -1,0 +1,17 @@
+# Maintainer: synvex <112547997+synv3x@users.noreply.github.com>
+pkgname=amber-all
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="AmberOS complete installation: amber plus the red team, blue team and development profiles"
+arch=('any')
+url="https://github.com/infinitiwarrior/amber-os"
+license=('MIT')
+depends=(
+    'amber'
+    'amber-rt'
+    'amber-bt'
+    'amber-dev'
+)
+optdepends=()
+provides=('amber-all')
+conflicts=()

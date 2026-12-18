@@ -1,5 +1,5 @@
-# Maintainer: amber-os team
-pkgname=amber-meta-core
+# Maintainer: synvex <112547997+synv3x@users.noreply.github.com>
+pkgname=amber-core
 pkgver=1.0.0
 pkgrel=1
 pkgdesc="Amber OS core meta-package: base system + Hyprland desktop + essential CLI tools"
@@ -9,35 +9,38 @@ license=('MIT')
 depends=(
     # Base system (already in base, but explicit)
     'base' 'linux' 'linux-firmware' 'linux-headers'
-    'systemd' 'systemd-sysvcompat'
+    'systemd' 'systemd-sysvcompat' 'mkinitcpio'
     
     # Boot
-    'systemd-boot' 'efibootmgr' 'grub' 'os-prober'
+    'efibootmgr' 'grub' 'os-prober' 'intel-ucode' 'amd-ucode'
+    
+    # Login
+    'sddm' 'xorg-server' 'xf86-input-libinput'
     
     # Network
     'networkmanager' 'network-manager-applet' 'nm-connection-editor'
     'wireless_tools' 'wpa_supplicant' 'dhcpcd' 'inetutils' 'iproute2'
-    'iptables-nft' 'nftables' 'openresolv'
+    'iptables' 'nftables' 'openresolv'
     
     # Filesystem
     'e2fsprogs' 'dosfstools' 'exfatprogs' 'ntfs-3g' 'cryptsetup' 'lvm2'
-    'parted' 'gptfdisk' 'sg3_utils' 'smartmontools' 'udisk2' 'udisks2'
+    'parted' 'gptfdisk' 'sg3_utils' 'smartmontools' 'udisks2'
     
     # Core utilities
     'sudo' 'polkit' 'bash-completion' 'zsh' 'zsh-completions'
     'man-db' 'man-pages' 'which' 'less' 'nano' 'vim' 'neovim' 'git'
-    'wget' 'curl' 'rsync' 'tar' 'gzip' 'bzip2' 'xz' 'zstd' 'unzip' 'p7zip'
+    'wget' 'curl' 'rsync' 'tar' 'gzip' 'bzip2' 'xz' 'zstd' 'unzip' '7zip'
     'jq' 'yq' 'tree' 'htop' 'btop' 'fastfetch' 'pciutils' 'usbutils'
     'lsb-release' 'archlinux-keyring' 'pacman-contrib' 'pkgfile' 'reflector' 'fwupd'
     
     # Shell & terminal
     'kitty' 'kitty-terminfo' 'starship' 'zoxide' 'fzf' 'fd' 'ripgrep' 'bat'
-    'eza' 'delta' 'procs' 'dust' 'tealdeer' 'navi' 'atuin' 'direnv'
+    'eza' 'git-delta' 'procs' 'dust' 'tealdeer' 'navi' 'atuin' 'direnv'
     
     # Hyprland ecosystem
     'hyprland' 'hyprpaper' 'hyprlock' 'hypridle' 'hyprpicker' 'hyprcursor'
     'hyprutils' 'hyprwayland-scanner' 'hyprlang' 'hyprlauncher'
-    'waybar' 'swaync' 'rofi-wayland' 'wofi' 'swww' 'grim' 'slurp' 'swappy'
+    'waybar' 'swaync' 'rofi' 'wofi' 'awww' 'swaybg' 'grim' 'slurp' 'swappy'
     'wl-clipboard' 'cliphist' 'xdg-desktop-portal-hyprland' 'xdg-desktop-portal-gtk'
     'qt5-wayland' 'qt6-wayland'
     
@@ -47,63 +50,58 @@ depends=(
     
     # Graphics
     'mesa' 'mesa-utils' 'vulkan-radeon' 'vulkan-intel' 'vulkan-nouveau'
-    'nvidia' 'nvidia-utils' 'nvidia-settings' 'libva-mesa-driver'
+    'nvidia-utils' 'nvidia-settings'
     'libva-intel-driver' 'intel-media-driver' 'vdpauinfo'
     
     # Fonts
     'noto-fonts' 'noto-fonts-emoji' 'noto-fonts-cjk'
-    'ttf-jetbrains-mono-nerd' 'ttf-fira-code-nerd' 'ttf-font-awesome'
-    'ttf-material-design-icons' 'adobe-source-code-pro-fonts'
+    'ttf-jetbrains-mono-nerd' 'ttf-firacode-nerd' 'otf-font-awesome'
+    'adobe-source-code-pro-fonts'
     'adobe-source-sans-fonts' 'adobe-source-serif-fonts' 'cantarell-fonts' 'inter-font'
     
     # GTK/Qt theming
     'gtk3' 'gtk4' 'libadwaita' 'qt5ct' 'qt6ct' 'kvantum' 'nwg-look'
-    'gnome-themes-extra' 'adw-gtk-theme' 'catppuccin-gtk-theme-mocha'
+    'gnome-themes-extra' 'adw-gtk-theme'
     
     # Browser
     'firefox' 'firefox-i18n-en-us'
     
     # File manager
     'thunar' 'thunar-archive-plugin' 'thunar-volman' 'tumbler' 'ffmpegthumbnailer'
-    'raw-thumbnailer' 'gvfs' 'gvfs-mtp' 'gvfs-smb' 'gvfs-gphoto2'
-    'file-roller' 'unar'
+    'gvfs' 'gvfs-mtp' 'gvfs-smb' 'gvfs-gphoto2'
+    'file-roller' 'unarchiver'
     
     # Password/secret management
     'keepassxc' 'bitwarden' 'pass' 'gnupg' 'age' 'sops' 'seahorse'
     
     # VPN/Network
     'openvpn' 'wireguard-tools' 'networkmanager-openvpn' 'networkmanager-vpnc'
-    'networkmanager-l2tp' 'networkmanager-ssh' 'tailscale'
+    'networkmanager-l2tp' 'tailscale'
     
     # Security/OpSec
-    'veracrypt' 'cryptsetup' 'luks-tools' 'wipe' 'shred' 'scrub' 'bleachbit'
-    'mat2' 'exiftool' 'metadata-cleaner' 'torsocks' 'tor' 'nyx' 'onionshare'
+    'veracrypt' 'wipe' 'bleachbit'
+    'mat2' 'perl-image-exiftool' 'metadata-cleaner' 'torsocks' 'tor' 'nyx' 'onionshare'
     'proxychains-ng' 'macchanger' 'ufw' 'fail2ban' 'audit' 'lynis' 'rkhunter'
-    'chkrootkit' 'apparmor'
-    
-    # Development tools
-    'base-devel' 'cmake' 'meson' 'ninja' 'gcc' 'clang' 'llvm' 'lldb'
-    'rustup' 'go' 'nodejs' 'npm' 'python' 'python-pip' 'python-virtualenv' 'pipx'
-    'lua' 'luarocks' 'zig' 'docker' 'docker-compose' 'podman' 'buildah' 'skopeo'
+    'apparmor'
     
     # Editor/IDE
-    'neovim' 'visual-studio-code-bin' 'zed'
+    'zed'
     
     # Terminal multiplexer
     'tmux' 'zellij'
     
     # Documentation
-    'arch-wiki-docs' 'man-pages' 'man-db' 'tldr' 'cheat' 'navi' 'howdoi'
+    'arch-wiki-docs' 'tldr'
     
     # Misc utilities
-    'neofetch' 'fastfetch' 'screenfetch' 'inxi' 'cpuid' 'lscpu' 'lshw'
-    'lspci' 'lsusb' 'lsblk' 'df' 'du' 'ncdu' 'baobab' 'filelight'
-    'gtop' 'gotop' 'zenith' 'bottom' 'nvtop' 'radeontop' 'intel-gpu-tools'
-    'intel-gpu-top' 'nvidia-smi' 'rocm-smi' 'amduprof' 'perf'
+    'screenfetch' 'inxi' 'lshw'
+    'ncdu' 'baobab' 'filelight'
+    'gtop' 'zenith' 'bottom' 'nvtop' 'radeontop' 'intel-gpu-tools'
+    'perf'
 )
 optdepends=(
-    'amber-meta-redteam: Red team tools'
-    'amber-meta-all: All meta-packages'
+    'amber-rt: Red team tools'
+    'amber-all: All meta-packages'
 )
-provides=('amber-meta-core')
+provides=('amber-core')
 conflicts=()

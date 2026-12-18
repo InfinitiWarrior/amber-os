@@ -1,0 +1,12 @@
+# Maintainer: synvex <112547997+synv3x@users.noreply.github.com>
+pkgname=amber
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="AmberOS standard installation: amber-core plus everyday desktop applications"
+arch=('any')
+url="https://github.com/InfinitiWarrior/amber-os"
+license=('MIT')
+depends=(
+    'amber-core'
+    # Everyday application list: pending decision with InfinitiWarrior.
+)

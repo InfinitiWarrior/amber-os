@@ -1,0 +1,64 @@
+# Maintainer: synvex <112547997+synv3x@users.noreply.github.com>
+pkgname=amber-rt
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Amber OS red team meta-package: offensive security tools"
+arch=('any')
+url="https://github.com/infinitiwarrior/amber-os"
+license=('MIT')
+depends=(
+    'amber-core'
+
+    # Recon & scanning
+    'nmap' 'masscan' 'zmap' 'rustscan'
+    'findomain'
+    'gobuster'
+    'sqlmap'
+
+    # Exploitation frameworks
+    'metasploit'
+
+    # Post-exploitation
+    'impacket'
+    'python-ldap'
+
+    # Lateral movement
+    'sshuttle'
+    'proxytunnel' 'stunnel'
+
+    # Credential attacks
+    'hashcat' 'hashcat-utils' 'john'
+    'fcrackzip' 'pdfcrack'
+
+    # Web application
+    'zaproxy'
+    'yaak'
+
+    # Wireless
+    'aircrack-ng' 'kismet'
+    'wifite'
+    'bettercap' 'bettercap-caplets'
+    'hcxtools' 'hcxdumptool'
+    'cowpatty'
+
+    # Reverse engineering
+    'ghidra'
+
+    # Malware analysis
+    'yara'
+
+    # Cloud
+    'aws-vault'
+    'azure-cli'
+    'kubectl' 'kubectx' 'k9s' 'stern'
+    'helm' 'helmfile' 'kustomize' 'kubeconform'
+    'trivy' 'syft' 'cosign' 'rekor' 'fulcio'
+
+    # Reporting
+    'allure'
+)
+optdepends=(
+    'amber-all: All meta-packages'
+)
+provides=('amber-rt')
+conflicts=()

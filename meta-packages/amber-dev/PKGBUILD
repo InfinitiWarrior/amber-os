@@ -1,0 +1,22 @@
+# Maintainer: synvex <112547997+synv3x@users.noreply.github.com>
+pkgname=amber-dev
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="AmberOS development profile: compilers, debuggers, build systems and developer tools"
+arch=('any')
+url="https://github.com/InfinitiWarrior/amber-os"
+license=('MIT')
+depends=(
+    'amber-core'
+
+    # Compilers, build systems and languages
+    'base-devel' 'cmake' 'meson' 'ninja' 'gcc' 'clang' 'llvm' 'lldb' 'go'
+    'nodejs' 'npm' 'python' 'python-pip' 'python-virtualenv' 'python-pipx' 'lua'
+    'luarocks' 'zig'
+
+    # Containers
+    'docker' 'docker-compose'
+)
+optdepends=(
+    'rustup: Rust toolchain (optional, per team decision)'
+)

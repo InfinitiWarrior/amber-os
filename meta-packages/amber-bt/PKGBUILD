@@ -1,0 +1,12 @@
+# Maintainer: synvex <112547997+synv3x@users.noreply.github.com>
+pkgname=amber-bt
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="AmberOS Blue Team profile: defensive security, monitoring, auditing and forensics tools"
+arch=('any')
+url="https://github.com/InfinitiWarrior/amber-os"
+license=('MIT')
+depends=(
+    'amber-core'
+    # TODO(human): choose the first blue team tools (official Arch repos only, no AUR).
+)
