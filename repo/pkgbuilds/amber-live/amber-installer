@@ -1,0 +1,10 @@
+#!/bin/bash
+set -eu
+fail() {
+    notify-send -u critical "Install AmberOS" "$1"
+    exit 1
+}
+[[ -d /sys/firmware/efi ]] || fail "Reboot the live ISO in UEFI mode to install."
+[[ -S $XDG_RUNTIME_DIR/$WAYLAND_DISPLAY ]] || fail "Open from the AmberOS live desktop."
+pkexec /usr/lib/amber/installer-root "$WAYLAND_DISPLAY" ||
+    fail "Could not complete installation. Check authorization and the live logs in /var/log/amber-*.log."

@@ -18,6 +18,14 @@ unshare --map-auto --map-root-user -- true || die "Enable user namespaces and co
 [[ -r /etc/pacman.d/gnupg/pubring.gpg ]] || die "Initialize the host Arch keyring with pacman-key --init and pacman-key --populate archlinux."
 grep -qE '^[[:space:]]*Server[[:space:]]*=' /etc/pacman.d/mirrorlist || die "Enable a server in /etc/pacman.d/mirrorlist."
 
+# Never ship a cleanup manifest for a different installer profile.
+(
+    cd archiso/airootfs
+    find etc/calamares etc/mkinitcpio.conf.d/archiso.conf -type f -print0 |
+        LC_ALL=C sort -z | xargs -0 sha256sum |
+        cmp - "$root/repo/pkgbuilds/amber-live/profile.sha256"
+) || die "Review the live profile changes and refresh amber-live/profile.sha256 and its PKGBUILD checksum."
+
 mkdir -p work/cache out
 # Never reuse Archiso's completed-stage markers or stale local packages.
 run=$(mktemp -d "$root/work/build.XXXXXXXX")

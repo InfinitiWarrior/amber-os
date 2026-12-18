@@ -1,0 +1,26 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+uid=$(id -u amber)
+[[ $# == 1 && $PKEXEC_UID == "$uid" && $1 =~ ^wayland-[0-9]+$ ]]
+[[ -d /sys/firmware/efi && -f /run/archiso/bootmnt/arch/x86_64/airootfs.sfs ]]
+socket=/run/user/$uid/$1
+[[ -S $socket && ! -L $socket && $(stat -c %u "$socket") == "$uid" ]]
+exec 9>/run/amber-installer.lock
+flock -n 9 || exit 1
+runtime=$(mktemp -d /run/amber-installer.XXXXXXXX)
+trap 'rmdir "$runtime" 2>/dev/null || true' EXIT
+exec >>/var/log/amber-calamares.log 2>&1
+# A private mount namespace releases temporary mounts on any error or exit.
+# Only the caller's existing compositor socket crosses the privilege boundary.
+touch /var/log/amber-install.log
+umask 022
+# Qt's AVX2 masked pixmap loads can fault under QEMU TCG.
+qt=()
+if [[ $(systemd-detect-virt --vm) == qemu ]]; then
+    qt=(QT_NO_CPU_FEATURE=avx2)
+fi
+env -i "${qt[@]}" HOME=/root PATH=/usr/bin LANG=en_US.UTF-8 XDG_RUNTIME_DIR="$runtime" \
+    WAYLAND_DISPLAY="$socket" QT_QPA_PLATFORM=wayland QT_QUICK_BACKEND=software \
+    systemd-inhibit --what=sleep --why="Installing AmberOS" \
+    unshare --mount --propagation private dbus-run-session -- /usr/bin/calamares

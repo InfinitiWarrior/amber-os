@@ -1,0 +1,61 @@
+--- a/src/modules/partition/gui/ChoicePage.cpp
++++ b/src/modules/partition/gui/ChoicePage.cpp
+@@ -504,6 +504,7 @@
+     case InstallChoice::Erase:
+     {
+         auto gs = Calamares::JobQueue::instance()->globalStorage();
++        gs->insert( "amberEraseDisk", selectedDevice()->deviceNode() );
+         PartitionActions::Choices::AutoPartitionOptions options { gs->value( "defaultPartitionTableType" ).toString(),
+                                                                   m_config->eraseFsType(),
+                                                                   m_config->luksFileSystemType(),
+@@ -1401,7 +1402,7 @@
+ 
+     if ( atLeastOneCanBeReplaced )
+     {
+-        m_replaceButton->show();
++        force_uncheck( m_grp, m_replaceButton );
+     }
+     else
+     {
+@@ -1411,7 +1412,7 @@
+ 
+     if ( atLeastOneCanBeResized )
+     {
+-        m_alongsideButton->show();
++        force_uncheck( m_grp, m_alongsideButton );
+     }
+     else
+     {
+--- a/src/modules/users/UsersPage.cpp
++++ b/src/modules/users/UsersPage.cpp
+@@ -137,6 +137,7 @@
+     connect( config, &Config::loginNameStatusChanged, this, &UsersPage::reportLoginNameStatus );
+ 
+     ui->checkBoxDoAutoLogin->setChecked( m_config->doAutoLogin() );
++    ui->checkBoxDoAutoLogin->hide();
+     connect( ui->checkBoxDoAutoLogin,
+              Calamares::checkBoxStateChangedSignal,
+              this,
+--- a/src/modules/users/SetPasswordJob.cpp
++++ b/src/modules/users/SetPasswordJob.cpp
+@@ -101,11 +101,18 @@
+ 
+     QString encrypted = QString::fromLatin1( crypt( m_newPassword.toUtf8(), salt.toUtf8() ) );
+ 
+-    int ec = Calamares::System::instance()->targetEnvCall( { "usermod", "-p", encrypted, m_userName } );
++    // The upstream argv logger only masks $6$ hashes. Keep even the
++    // encrypted password out of process arguments and installation logs.
++    if ( !encrypted.startsWith( '$' ) )
++    {
++        return Calamares::JobResult::error( tr( "Could not encrypt the password." ) );
++    }
++    int ec = Calamares::System::instance()->targetEnvCall(
++        { "chpasswd", "-e" }, QString(), m_userName + ":" + encrypted + "\n" );
+     if ( ec )
+     {
+         return Calamares::JobResult::error( tr( "Cannot set password for user %1." ).arg( m_userName ),
+-                                            tr( "usermod terminated with error code %1." ).arg( ec ) );
++                                            tr( "chpasswd terminated with error code %1." ).arg( ec ) );
+     }
+ 
+     return Calamares::JobResult::ok();

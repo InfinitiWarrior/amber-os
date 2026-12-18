@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+set -eu
+
+# Scope overrides to a VMware SVGA display. Never change Mesa selection for
+# a second GPU (including passthrough), or just because the DMI says VMware.
+vmware_card() {
+    local pci svga= card driver
+    [[ $(systemd-detect-virt --vm) == vmware ]] || return 1
+    for pci in /sys/bus/pci/devices/*; do
+        [[ -r $pci/class && $(<"$pci/class") == 0x03* ]] || continue
+        [[ $(<"$pci/vendor") == 0x15ad && $(<"$pci/device") =~ ^0x040[56]$ ]] || return 1
+        [[ -z $svga ]] || return 1
+        svga=$pci
+    done
+    [[ -n $svga ]] || return 1
+
+    # A getty can be ready before udev has finished binding vmwgfx.
+    udevadm wait --timeout=5 "/dev/dri/by-path/pci-${svga##*/}-card" || :
+    driver=$(readlink "$svga/driver") || return 1
+    [[ ${driver##*/} == vmwgfx ]] || return 1
+    # Account for non-PCI DRM devices too, ignoring connector entries.
+    local found=
+    for card in /sys/class/drm/card[0-9]*; do
+        [[ ${card##*/} =~ ^card[0-9]+$ ]] || continue
+        [[ -z $found && $card/device -ef $svga && -c /dev/dri/${card##*/} ]] || return 1
+        found=/dev/dri/${card##*/}
+    done
+    [[ -n $found ]] || return 1
+    printf '%s\n' "$found"
+}
+
+check_egl() {
+    timeout -k 2s 10s /usr/lib/amber/graphics/amber-egl-check "$card"
+}
+
+# Keep the EGL probe in a separate process. Mesa caches driver selection.
+select_renderer() {
+    local result
+    echo "amber-desktop: vmwgfx $card"
+    if [[ " $(</proc/cmdline) " == *' amber.vmware=software '* ]]; then
+        echo 'amber-desktop: VMware software mode requested at boot'
+    elif check_egl; then
+        echo 'amber-desktop: native EGL check passed, keeping default renderer'
+        return
+    else
+        result=$?
+        if (( result == 2 )); then return 0; fi
+        echo "amber-desktop: native EGL check failed ($result)"
+    fi
+
+    export MESA_LOADER_DRIVER_OVERRIDE=kms_swrast
+    # Only the fallback session needs the Wayland client adapter.
+    export PATH="/usr/lib/amber/graphics/software-bin:$PATH"
+    echo 'amber-desktop: selecting Mesa kms_swrast for this VMware session'
+    check_egl || echo 'amber-desktop: software check inconclusive or failed, attempting compositor once'
+}
+
+case ${1:-} in
+    --vmware) vmware_card >/dev/null; exit $? ;;
+    --live|--sddm|--check) ;;
+    *) exit 2 ;;
+esac
+if card=$(vmware_card); then
+    select_renderer >&2
+else
+    echo 'amber-desktop: no exclusive vmwgfx display, using default renderer' >&2
+    if [[ $1 == --sddm ]]; then exec /usr/bin/start-hyprland; fi
+fi
+if [[ $1 == --check ]]; then exit 0; fi
+# A failed VMware session returns to SDDM or live TTY1 without a watchdog.
+exec /usr/bin/Hyprland

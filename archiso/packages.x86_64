@@ -21,6 +21,11 @@ arch-install-scripts
 grub
 syslinux
 efibootmgr
+# Enabled by the installer only. SDDM uses Xorg for its greeter.
+sddm
+xorg-server
+# 1.5.0-1 still targets XInput ABI 24 and leaves the Xorg 26 greeter unusable.
+xf86-input-libinput>=1.5.0-2
 os-prober
 memtest86+
 memtest86+-efi
@@ -156,6 +161,8 @@ sof-firmware
 # --- graphics (open drivers only for live; proprietary nvidia added post-install) ---
 mesa
 mesa-utils
+# amber-graphics restricts vmtoolsd to display changes in VMware guests.
+open-vm-tools
 vulkan-radeon
 vulkan-intel
 intel-media-driver

@@ -1,0 +1,13 @@
+#!/bin/sh
+# A Wayland client cannot allocate the compositor's KMS dumb buffers.
+# Leave Kitty's + subcommands and explicit user rendering choices alone.
+case ${1-} in +*) exec /usr/bin/kitty "$@" ;; esac
+if [ "${MESA_LOADER_DRIVER_OVERRIDE-}" = kms_swrast ]; then
+    unset MESA_LOADER_DRIVER_OVERRIDE
+    if [ -z "${LIBGL_ALWAYS_SOFTWARE+x}" ]; then
+        # Kitty's env option removes our private setting from child shells.
+        export LIBGL_ALWAYS_SOFTWARE=1
+        exec /usr/bin/kitty -o env=LIBGL_ALWAYS_SOFTWARE "$@"
+    fi
+fi
+exec /usr/bin/kitty "$@"

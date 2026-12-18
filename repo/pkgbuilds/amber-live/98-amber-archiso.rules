@@ -1,0 +1,7 @@
+# Archiso already mounted this optical ISO and its SquashFS. Its hybrid
+# boot partitions are not a discoverable root for systemd-dissect.
+# Match mkarchiso's UUID marker on the live medium before 99-systemd.rules.
+SUBSYSTEM=="block", ENV{ID_CDROM}=="1", ENV{ID_FS_TYPE}=="iso9660", \
+  ENV{ID_PART_GPT_AUTO_ROOT_DISK_NEEDS_LOOP}=="1", ENV{ID_FS_UUID}=="?*", \
+  TEST=="/run/archiso/bootmnt/boot/$env{ID_FS_UUID}.uuid", \
+  ENV{ID_PART_GPT_AUTO_ROOT_DISK_NEEDS_LOOP}=""

@@ -1,0 +1,40 @@
+pkgname=amber-graphics
+pkgver=1
+pkgrel=2
+pkgdesc="AmberOS Hyprland renderer selection and VMware display integration"
+arch=('x86_64')
+url="https://github.com/InfinitiWarrior/amber-os"
+license=('MIT')
+depends=('bash' 'coreutils' 'systemd' 'libglvnd' 'mesa')
+optdepends=('hyprland: compositor' 'sddm: authenticated Wayland session')
+source=('hyprland' 'kitty' 'amber-egl-check.c' 'wayland-session' 'sddm.conf'
+        'vmtoolsd.conf' 'tools.conf' 'vmware-user.desktop')
+sha256sums=('42495a97b115e65bb8cc746505755cf047097a2c8aa63b63d06e4909902d9dc8'
+            '2b28a2f8f3ce6905b2c67e64d9a815aaf2f75be7086f4b232dde4c2eea0a2d53'
+            'd389948dc58ac5a53d944e299c7cddf70ef1755095118bbe185a3f491b682386'
+            '1797b76c489af928ba381e5e231f5e57d7206d2a7dedae3a1af03ac5ca434761'
+            'bc7cb04431de813d9cf48ede78a539c3254428e18c4713ccfc748ea011bcc97d'
+            'd6c1fca29109d4f2c7d95e34820dd293f0c559822dc05067bb5235e6588c5689'
+            '71f8a27aad46f0a9eda6f0e8221d0216141f41df055db2b1e652417c176e48cf'
+            'a5e354b1106c6c55a2053c43730a9d31a482934126653522bfd5e6338b84189b')
+
+build() {
+    cc $CPPFLAGS $CFLAGS -Wall -Wextra amber-egl-check.c $LDFLAGS -lEGL -lGLESv2 -o amber-egl-check
+}
+
+package() {
+    # Guest runtime only. The builder should not need VMware tools.
+    depends+=('open-vm-tools')
+    local graphics="$pkgdir/usr/lib/amber/graphics"
+    local units="$pkgdir/usr/lib/systemd/system"
+    install -d "$graphics"/{kms,empty} "$units/multi-user.target.wants"
+    install -m755 hyprland amber-egl-check wayland-session "$graphics/"
+    install -Dm755 kitty "$graphics/software-bin/kitty"
+    install -Dm644 sddm.conf "$pkgdir/etc/sddm.conf.d/20-amber-graphics.conf"
+    install -m644 tools.conf "$graphics/"
+    ln -s /usr/lib/open-vm-tools/plugins/vmsvc/libresolutionKMS.so "$graphics/kms/"
+    install -Dm644 vmtoolsd.conf "$units/vmtoolsd.service.d/20-amber-graphics.conf"
+    ln -s ../vmtoolsd.service "$units/multi-user.target.wants/"
+    # Mask the upstream XDG drag-and-drop/clipboard agent for new users.
+    install -Dm644 vmware-user.desktop "$pkgdir/etc/skel/.config/autostart/vmware-user.desktop"
+}

@@ -1,63 +1,8 @@
 #!/usr/bin/env bash
 set -eu
-
-# Scope overrides to a VMware SVGA display. Never change Mesa selection for
-# a second GPU (including passthrough), or just because the DMI says VMware.
-vmware_card() {
-    local pci svga= card driver
-    for pci in /sys/bus/pci/devices/*; do
-        [[ -r $pci/class && $(<"$pci/class") == 0x03* ]] || continue
-        [[ $(<"$pci/vendor") == 0x15ad && $(<"$pci/device") =~ ^0x040[56]$ ]] || return 1
-        [[ -z $svga ]] || return 1
-        svga=$pci
-    done
-    [[ -n $svga ]] || return 1
-
-    # A getty can be ready before udev has finished binding vmwgfx.
-    udevadm wait --timeout=5 "/dev/dri/by-path/pci-${svga##*/}-card" || :
-    driver=$(readlink "$svga/driver") || return 1
-    [[ ${driver##*/} == vmwgfx ]] || return 1
-    for card in "$svga"/drm/card[0-9]*; do
-        [[ -c /dev/dri/${card##*/} ]] || continue
-        printf '/dev/dri/%s\n' "${card##*/}"
-        return 0
-    done
-    return 1
-}
-
-check_egl() {
-    timeout 10s /usr/lib/amber/amber-egl-check "$card"
-}
-
-# Keep the EGL probe in a separate process. Mesa caches driver selection.
-select_renderer() {
-    local card result
-    if ! card=$(vmware_card); then
-        echo 'amber-desktop: no exclusive vmwgfx display, using default renderer'
-        return
-    fi
-    echo "amber-desktop: vmwgfx $card"
-    if [[ " $(</proc/cmdline) " == *' amber.vmware=software '* ]]; then
-        echo 'amber-desktop: VMware software mode requested at boot'
-    elif check_egl; then
-        echo 'amber-desktop: native EGL check passed, keeping default renderer'
-        return
-    else
-        result=$?
-        if (( result == 2 )); then return 0; fi
-        echo "amber-desktop: native EGL check failed ($result)"
-    fi
-
-    export MESA_LOADER_DRIVER_OVERRIDE=kms_swrast
-    echo 'amber-desktop: selecting Mesa kms_swrast for this VMware session'
-    check_egl || echo 'amber-desktop: software check inconclusive or failed, attempting compositor once'
-}
-
 if [[ ${1:-} == --check ]]; then
-    select_renderer
-    exit 0
+    exec /usr/lib/amber/graphics/hyprland --check
 fi
-# Keep a user-readable copy even when PAM assigns the process to a session scope.
+# PAM may place live output in a session scope instead of the service journal.
 exec > >(tee "$XDG_RUNTIME_DIR/amber-desktop.log") 2>&1
-select_renderer
-exec /usr/bin/Hyprland
+exec /usr/lib/amber/graphics/hyprland --live

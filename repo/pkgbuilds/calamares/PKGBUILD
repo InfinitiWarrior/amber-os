@@ -2,33 +2,49 @@
 # amber-os [amber] repo: Calamares stable, Qt6 build.
 pkgname=calamares
 pkgver=3.3.14
-pkgrel=1
+pkgrel=3
 pkgdesc="Distribution-independent installer framework (Qt6 build for amber-os)"
 arch=('x86_64')
 url="https://calamares.io"
 license=('GPL-3.0-or-later' 'BSD-2-Clause')
 depends=(
-  'qt6-base' 'qt6-svg' 'qt6-declarative' 'qt6-5compat'
+  'qt6-base' 'qt6-svg' 'qt6-declarative' 'qt6-5compat' 'qt6-wayland'
   'kcoreaddons' 'kconfig' 'kcrash' 'ki18n' 'kwidgetsaddons' 'kdbusaddons'
   'kservice' 'kirigami'
-  'kpmcore' 'parted' 'squashfs-tools' 'rsync'
+  'kpmcore' 'parted' 'squashfs-tools' 'rsync' 'dosfstools' 'e2fsprogs' 'gptfdisk' 'util-linux' 'shadow'
   'yaml-cpp' 'boost-libs' 'polkit-qt6' 'icu' 'libpwquality'
   'python' 'python-yaml' 'python-jsonschema'
 )
-makedepends=('cmake' 'ninja' 'extra-cmake-modules' 'qt6-tools' 'boost' 'git' 'gettext')
-provides=('calamares')
-conflicts=('calamares' 'calamares-git')
-source=("$pkgname-$pkgver.tar.gz::https://github.com/calamares/calamares/releases/download/v$pkgver/$pkgname-$pkgver.tar.gz")
-sha256sums=('5547f80db067dea923ae693ba6bb88eb2b2eeac1da3ebec42fce453e31c290c0')
+makedepends=('cmake' 'ninja' 'extra-cmake-modules' 'qt6-tools' 'boost' 'git' 'gettext' 'python-packaging' 'python-setuptools')
+options=('!debug' '!lto')
+conflicts=('calamares-git')
+source=("$pkgname-$pkgver.tar.gz::https://github.com/calamares/calamares/releases/download/v$pkgver/$pkgname-$pkgver.tar.gz"
+        amber.patch)
+sha256sums=('5547f80db067dea923ae693ba6bb88eb2b2eeac1da3ebec42fce453e31c290c0'
+            '8e1c78f07bdb87dfc1e43796623843dca14ab1fb50c055b02433fb1df78fe60e')
+
+prepare() {
+  # Only offer the supported erase flow. Pass its selected disk to our
+  # pre-partition check and remove the optional automatic login checkbox.
+  patch -d "$pkgname-$pkgver" -Np1 < amber.patch
+}
 
 build() {
   cmake -S "$srcdir/$pkgname-$pkgver" -B build -G Ninja \
     -DCMAKE_INSTALL_PREFIX=/usr \
     -DCMAKE_BUILD_TYPE=Release \
-    -DWITH_QT6=ON
-  cmake --build build
+    -DWITH_QT6=ON -DWITH_PYTHON=ON -DINSTALL_POLKIT=OFF -DINSTALL_CONFIG=OFF
+  cmake --build build --parallel 4
 }
 
 package() {
   DESTDIR="$pkgdir" cmake --install build
+  # Only the live package provides a launcher and scoped Polkit action.
+  rm "$pkgdir/usr/share/applications/calamares.desktop"
+  local module
+  for module in welcome locale keyboard partition users summary mount machineid \
+                fstab localecfg networkcfg hwclock services-systemd grubcfg \
+                bootloader umount finished; do
+    test -s "$pkgdir/usr/lib/calamares/modules/$module/module.desc" || return 1
+  done
 }
