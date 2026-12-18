@@ -88,7 +88,8 @@ and mount changes during the job are outside the contract.
 
 | Owner | Live image | Prepared root |
 |---|---|---|
-| `amber-live` | `/usr/lib/amber` setup, VMware launcher, EGL probe, preparation code and manifest, `/usr/bin/amber-prepare-target` | Removed by Pacman |
+| `amber-live` | Live launcher and setup, preparation code and manifest, `/usr/bin/amber-prepare-target` | Removed by Pacman |
+| `amber-graphics` | `/usr/lib/amber/graphics/` selector and EGL probe, SDDM Wayland session wrapper, VMware KMS service policy and user-agent mask | Preserved on disk with `open-vm-tools`. No login privileges. |
 | `amber-live` | Vendor units and wants under `/usr/lib/systemd/system`, TTY1 autologin, TTY7 desktop, user setup, Pacman init and tmpfs keyring | Removed together, ordinary getty remains |
 | `amber-live` | `/etc/motd`, `/etc/sudoers.d/99-wheel`, `/usr/lib/udev/rules.d/98-amber-archiso.rules` | Removed, authenticated wheel policy in `10-amber-admin` mode 0440 |
 | `amber-live` | Install AmberOS launcher, privileged helper, Polkit rule and action, `amberinstall` jobs | Removed from the target while the ISO continues running |

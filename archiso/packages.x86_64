@@ -161,6 +161,8 @@ sof-firmware
 # --- graphics (open drivers only for live; proprietary nvidia added post-install) ---
 mesa
 mesa-utils
+# amber-graphics restricts vmtoolsd to display changes in VMware guests.
+open-vm-tools
 vulkan-radeon
 vulkan-intel
 intel-media-driver

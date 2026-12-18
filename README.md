@@ -48,7 +48,7 @@ Waybar, Wofi, Rofi, swaync, SwayOSD, Hyprlock, Kitty, GTK 3/4
 (adw-gtk3 plus `gtk.css`), Qt (qt5ct/qt6ct), Starship, Fish/Zsh/Bash,
 fzf, btop, tmux, git-delta, Neovim and fastfetch. Blur and shadows turn
 off inside virtual machines, and animations also turn off when
-`amber-desktop` falls back to Mesa software rendering.
+the AmberOS launcher falls back to Mesa software rendering.
 
 Clipboard history is kept by cliphist and survives closing the source
 app (wl-clip-persist). Volume and brightness keys show an on-screen meter.
@@ -111,16 +111,21 @@ Boot **AmberOS live desktop** with UEFI, Secure Boot off and VMware's
 **Accelerate 3D graphics** enabled first. Use the same entry for a second
 test after powering off the VM and disabling 3D. Neither test needs a disk.
 
-The live launcher checks for a single VMware SVGA PCI display bound to
-`vmwgfx`. It waits up to five seconds for its DRM card, then checks the
-matching EGL device as `amber` before starting Hyprland. A successful
+The live desktop and SDDM's standard **Hyprland** session use the same
+`amber-graphics` selector. It requires a VMware VM with a single VMware
+SVGA PCI display bound to `vmwgfx` and no other DRM card. It waits up to
+five seconds for udev and checks EGL as the session user. A successful
 GLES check leaves Mesa's default driver in place. If that device cannot
 initialize, the launcher tests and selects `kms_swrast` for this session.
 An unmatched EGL device leaves Hyprland's normal GBM path in control.
 Other display hardware and multi-GPU systems keep their usual settings.
 
-In Kitty or on TTY1, inspect the latest startup and test the device again
-without opening a second compositor.
+Only the VMware software session prepends a private directory to `PATH`.
+Its `kitty` launcher drops the compositor's KMS driver selection and uses
+software GL for the terminal. The shell inside Kitty does not inherit
+that forced setting. The stock Kitty binary and dotfiles stay in place.
+
+On the live system, inspect the latest startup from TTY1.
 
 ```sh
 cat "$XDG_RUNTIME_DIR/amber-desktop.log"
@@ -128,8 +133,17 @@ journalctl -b -t amber-desktop --no-pager
 /usr/lib/amber/amber-desktop --check
 ```
 
-Run the standalone check on TTY1 to avoid inheriting any desktop driver
-override. The startup log records the selected card, EGL errors and renderer
+On an installed system, sign in with your permanent account on TTY3
+(Ctrl+Alt+F3) and check SDDM's session log. Both systems support the
+standalone probe from a text login outside the desktop environment.
+
+```sh
+grep -E 'amber-desktop|amber-egl' ~/.local/share/sddm/wayland-session.log
+/usr/lib/amber/graphics/hyprland --check
+systemctl status vmtoolsd.service
+```
+
+The startup log records the selected card, EGL errors and renderer
 when the VMware check runs. Look for an SVGA renderer with acceleration or
 `llvmpipe` for software rendering. A passing check covers initialization only.
 Confirm the wallpaper, Waybar, Super+Enter and Super+Space work.
@@ -148,13 +162,21 @@ eglinfo -B -a gles
 coredumpctl info Hyprland --no-pager
 ```
 
+On disk, the same one-boot option goes on GRUB's `linux` line (**e**,
+then **Ctrl+X** to boot). No live service or automatic login is needed.
+VMware guests use the kernel input drivers and libinput. AmberOS limits
+vmtoolsd to the KMS resolution plugin and suppresses VMware's clipboard
+and drag-and-drop autostart for new accounts. To check resize behavior,
+compare `hyprctl monitors` before and after changing the VM window size.
+Automatic display resizing under Hyprland still needs VMware validation.
+
 ## Build
 
 Use an up-to-date x86_64 Arch Linux host with working Pacman mirrors, an
 initialized Arch keyring and network access. Install the build tools once:
 
 ```sh
-sudo pacman -Syu --needed archiso base-devel dosfstools mtools shadow libglvnd
+sudo pacman -Syu --needed archiso base-devel dosfstools mtools shadow libglvnd mesa
 # Review the recipe, then install its build and runtime dependencies.
 makepkg_deps=$(cd repo/pkgbuilds/calamares && makepkg --printsrcinfo |
   awk '$1 == "depends" || $1 == "makedepends" { print $3 }')

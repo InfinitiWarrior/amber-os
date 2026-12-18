@@ -202,6 +202,8 @@ def prepare(apply, kernel=False, verify=False):
         identity = re.sub(r"^IMAGE_(?:ID|VERSION)=.*\n?", "", release, flags=re.M)
         check_pacman()
         before = inventory()
+        require({"amber-graphics", "open-vm-tools"} <= before.keys(), "missing shared graphics packages")
+        run("pacman", "-Qk", "amber-graphics")
         live = REMOVE <= before.keys()
         require(live or not REMOVE.intersection(before), "incomplete live package set")
         require(not (kernel and live), "run --apply before kernel preparation")

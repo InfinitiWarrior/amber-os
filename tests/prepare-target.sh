@@ -59,7 +59,7 @@ shared() {
         sort -z | xargs -0 sha256sum) | sha256sum
 }
 guest pacman -Q > "$scratch/before"
-guest pacman -Qkk amber-live calamares mkinitcpio-archiso
+guest pacman -Qkk amber-live amber-graphics calamares mkinitcpio-archiso
 guest pacman -Ql amber-live
 [[ -x $root/usr/bin/amber-prepare-target ]]
 cmp "$tool" "$root/usr/lib/amber/amber-prepare-target"
@@ -133,6 +133,22 @@ guest pacman -Q > "$scratch/after"
 grep -Ev '^(amber-live|calamares|mkinitcpio-archiso) ' "$scratch/before" | diff -u - "$scratch/after"
 wc -l "$scratch"/{before,after}
 pass "Only three exact live packages removed, local dependency database consistent"
+guest pacman -Qkk amber-graphics
+guest pacman -Q open-vm-tools
+# Vendor wants are effective without an administrator's /etc enablement.
+units=/usr/lib/systemd/system
+guest test "$units/multi-user.target.wants/vmtoolsd.service" -ef "$units/vmtoolsd.service"
+grep -Fx 'ConditionVirtualization=vmware' "$root$units/vmtoolsd.service.d/20-amber-graphics.conf"
+grep -Fx 'ExecCondition=/usr/lib/amber/graphics/hyprland --vmware' "$root$units/vmtoolsd.service.d/20-amber-graphics.conf"
+[[ -z $(ls -A "$root/usr/lib/amber/graphics/empty") ]]
+[[ $(ls -A "$root/usr/lib/amber/graphics/kms") == libresolutionKMS.so ]]
+guest test -f /usr/lib/amber/graphics/kms/libresolutionKMS.so
+guest test -x /usr/lib/amber/graphics/amber-egl-check
+guest test -x /usr/lib/amber/graphics/software-bin/kitty
+grep -Fx 'Exec=/usr/bin/start-hyprland' "$root/usr/share/wayland-sessions/hyprland.desktop"
+grep -Fx 'SessionCommand=/usr/lib/amber/graphics/wayland-session' "$root/etc/sddm.conf.d/20-amber-graphics.conf"
+grep -Fx 'Hidden=true' "$root/etc/skel/.config/autostart/vmware-user.desktop"
+pass "Shared graphics package, SDDM handoff, VMware KMS and user agent mask preserved"
 guest visudo -c
 ! grep -R -E '^[^#]*NOPASSWD' "$root/etc/sudoers.d" || die "Passwordless sudo"
 grep -Fx '%wheel ALL=(ALL:ALL) PASSWD: ALL' "$root/etc/sudoers.d/10-amber-admin"

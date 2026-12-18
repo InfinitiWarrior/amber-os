@@ -1,4 +1,5 @@
 # Local packages built and installed by build.sh. Use recipe directory names.
+amber-graphics
 amber-live
 calamares
 
